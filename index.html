@@ -860,7 +860,8 @@ async function finish(why){
   let outcome;
   if(why==='ko')outcome=S.hp.zara<=0&&S.hp.me>0?'me':S.hp.me<=0&&S.hp.zara>0?'zara':verdict;
   else outcome=verdict;
-  const coach=per[0]?.me||{};
+  const coach=Object.assign({},per[0]?.me||{});
+  if(per[0]){const lab=per[0].lab,ol=lab==='甲'?'乙':'甲';for(const k of ['weakest','rewrite','advice'])if(coach[k])coach[k]=String(coach[k]).split(lab).join(S.bot.name).split(ol).join('查拉圖斯特拉');}
   store.set('history',[...store.get('history',[]).slice(-19),{at:new Date().toLocaleString(),topic:S.topic,outcome,hp:S.hp,meTot,zTot,advice:coach.advice||''}]);
   renderReport({why,outcome,verdict,agree,per,meTot,zTot,coach});
 }

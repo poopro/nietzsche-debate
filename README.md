@@ -2,7 +2,15 @@
 
 > **源自一堂尼采通識課的哲學辯論對決。** 派出你自訂的 AI 辯手，在洞穴裡打倒由 AI 扮演的查拉圖斯特拉。
 
-**立即遊玩：https://nietzsche-debate.vercel.app** （需要自己的 OpenRouter API Key）
+**立即遊玩：https://nietzsche-debate.vercel.app** （需要自己的 OpenRouter API Key，`sk-or-v1-` 開頭）
+
+| 開局抽思維卡 | 四招＋連擊＋動態難度 | 評審團評分 |
+|---|---|---|
+| ![思維卡三選一](docs/screenshots/03_draft.jpg) | ![四招與分析](docs/screenshots/06_moves.jpg) | ![裁判泡泡](docs/screenshots/07_judge.jpg) |
+| **擲骰** | **檢定失敗也會開口（說得差）** | **終局戰報與偏誤檢查** |
+| ![擲骰](docs/screenshots/05_dice.jpg) | ![檢定失敗](docs/screenshots/09_fail.jpg) | ![戰報](docs/screenshots/10_report.jpg) |
+
+> 以上截圖皆為 2026-12-21 使用真實 OpenRouter API 遊玩的畫面（對手 DeepSeek V4.1 Flash，評審團 GLM 5.3 Flash ＋ Claude Haiku 5.5）。
 
 ## v3 玩法（2026-12）
 
@@ -21,7 +29,7 @@
 1. **匿名＋隨機**：每回合兩段發言標為甲、乙並隨機分配，裁判不知道哪一方是玩家
 2. **對稱評分**：雙方用同一套四項標準（相關、論證、反駁、深度），每段發言都當作「對前一段的回應」來評
 3. **去除偏誤**：明文要求忽略篇幅、文采與發言順序；遊戲數值完全不給裁判看
-4. **評審團**：兩位不同家族的裁判（預設 GLM 5.3 Flash ＋ Claude Haiku 5.5，都和對手 DeepSeek 不同家；也可一鍵換成 Claude Sonnet 5.5 或 GPT-6 Luna），temperature 0；兩位看到的甲乙順序相反，分數取平均
+4. **評審團**：裁判 A、B 都可在設定頁一鍵選擇（GLM 5.3 Flash／Claude Haiku 5.5／Claude Sonnet 5.5／GPT-6 Luna／Hy4 Flash），兩位不同家族的裁判（預設 GLM 5.3 Flash ＋ Claude Haiku 5.5，都和對手 DeepSeek 不同家；也可一鍵換成 Claude Sonnet 5.5 或 GPT-6 Luna），temperature 0；兩位看到的甲乙順序相反，分數取平均
 5. **先拆解再評分**：裁判先把雙方發言改寫成白話的「主張／理由／反駁了哪一點」，只依拆解評分，華麗修辭與語氣不加分（降低風格偏誤）
 6. **雙方都知道評分標準**：查拉圖斯特拉與你的辯手都被告知裁判只看論證，避免一方只顧詩意
 7. **終局雙盲交換**：完整紀錄交換甲乙各評一次，兩次結果不一致就判平手；兩次分數平均，差距小於 2 分也判平手
@@ -98,3 +106,10 @@ nietzsche-debate/
 ---
 
 *查拉圖斯特拉下了山。這次，你不打算只是聽他說話。*
+
+
+## 專案資訊
+
+- TAICA「生成式 AI：文字與圖像生成的原理與實務」期末專案 · NYCU 陳宏威
+- 源自一堂尼采通識課
+- 開發時使用 Claude 協助除錯、重寫 v3 程式、部署與簡報（詳見期末簡報的 AI 協助說明）
