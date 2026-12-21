@@ -45,8 +45,11 @@ textarea{resize:vertical}
 .panel h2 b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#1A140C;font-size:15px}
 .field label{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.stat{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2em;gap:10px;align-items:center}
-.stat input{accent-color:var(--gold);width:100%}
+.stat{display:grid;grid-template-columns:3.2em 44px minmax(0,1fr) 44px 1.6em;gap:8px;align-items:center}
+.stat .pm{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);font-size:20px;font-weight:700;color:var(--gold)}
+.pips{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;height:22px}
+.pips button{border:0;padding:0;border-radius:2px;background:#2E261D;min-height:22px}
+.pips button.on{background:var(--c,var(--gold))}
 .stat b{text-align:right;font-variant-numeric:tabular-nums}
 .stat small{grid-column:1/-1;color:var(--mute);margin-top:-6px;font-size:13px}
 .budget{font-size:14px;color:var(--soft)}
@@ -104,7 +107,7 @@ textarea{resize:vertical}
   </div>
 
   <div class="rules">
-    <b>怎麼玩：</b>查拉圖斯特拉先出招。每回合你從四招裡選一招，畫面會顯示成功率：
+    <b>怎麼玩：</b>開局先從三張思維卡挑一張，之後每兩回合可以再領悟一張（像肉鴿遊戲一樣累積）。查拉圖斯特拉先出招。每回合你從四招裡選一招，畫面會顯示成功率：
     <b>檢定成功</b>，AI 會用你辯手的人設自動說出這一招；<b>檢定失敗</b>，就換你自己打字反駁（自己說也可以隨時用，不用擲骰）。
     每回合由裁判替雙方的發言打分，分數決定傷害，先把對方的<b>信念</b>打到 0 就贏；回合用完則由終局裁判決定勝負。
   </div>
@@ -176,6 +179,26 @@ textarea{resize:vertical}
 .freebar{display:flex;gap:10px;align-items:flex-end}
 .freebar textarea{flex:1;min-height:52px;max-height:140px}
 .freebar .btn{flex:none}
+.msg.voice{align-self:flex-start;max-width:84%;background:transparent;border:0;border-left:3px solid var(--c);border-radius:0;padding:4px 12px;font-family:'Noto Serif TC',serif;font-style:italic;color:var(--soft);font-size:15px}
+.msg.voice .who{color:var(--c);font-style:normal;letter-spacing:.08em}
+.cabinet{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.cabinet h3{font-size:16px;margin-bottom:6px}
+.cabinet .cl{display:flex;flex-wrap:wrap;gap:6px}
+.tcard{border:1px solid var(--c,var(--gold2));border-radius:8px;padding:4px 9px;font-size:13px;color:var(--ink);background:#15110D}
+.mini{display:grid;grid-template-columns:2.4em minmax(0,1fr) 1.4em;gap:6px;align-items:center;font-size:12px;color:var(--soft);margin-top:2px}
+.mini .pips{height:8px;gap:2px}.mini .pips span{border-radius:1px;background:#2E261D}.mini .pips span.on{background:var(--c)}.mini .pips span.bonus{background:#F3ECDF}
+.draft{position:fixed;inset:0;background:rgba(8,6,4,.8);z-index:25;display:grid;place-items:center;padding:16px;overflow-y:auto}
+.draft .box{max-width:980px;width:100%;text-align:center}
+.draft h2{font-size:clamp(24px,4vw,34px);color:var(--gold)}
+.draft p.sub{color:var(--soft);margin:6px 0 18px}
+.dcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:720px){.dcards{grid-template-columns:minmax(0,1fr)}}
+.dcard{text-align:left;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;min-height:200px;transition:transform .15s,border-color .15s}
+.dcard:hover{transform:translateY(-4px);border-color:var(--c)}
+.dcard .k{font-size:12px;color:var(--c);letter-spacing:.08em;font-weight:700}
+.dcard .n{font-family:'Noto Serif TC',serif;font-size:22px;font-weight:900}
+.dcard .e{font-size:15px;color:var(--ink)}
+.dcard .f{font-size:14px;color:var(--mute);font-style:italic;margin-top:auto;font-family:'Noto Serif TC',serif}
 .dice{position:fixed;inset:0;display:grid;place-items:center;background:rgba(8,6,4,.55);z-index:20}
 .dice .box{background:var(--card);border:2px solid var(--gold);border-radius:18px;padding:22px 30px;text-align:center;min-width:280px}
 .dice .num{font-family:'Noto Serif TC',serif;font-size:72px;font-weight:900;color:var(--gold);line-height:1}
@@ -199,9 +222,10 @@ textarea{resize:vertical}
       </div>
       <div class="fcard" id="meCard">
         <svg class="ava" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#16212B" stroke="#6FA3D6"/><rect x="18" y="20" width="28" height="24" rx="6" fill="#24384A" stroke="#6FA3D6"/><circle cx="27" cy="31" r="3" fill="#F3ECDF"/><circle cx="37" cy="31" r="3" fill="#F3ECDF"/><path d="M26 39 h12" stroke="#F3ECDF" stroke-width="2"/><path d="M32 20 v-6" stroke="#6FA3D6" stroke-width="2"/><circle cx="32" cy="12" r="2.5" fill="#D4AF37"/></svg>
-        <div class="meta"><div class="name" id="meName">你的辯手</div><div class="sub" id="meSub"></div>
+        <div class="meta"><div class="name" id="meName">你的辯手</div><div class="sub" id="meSub"></div><div id="meStats"></div>
           <div class="hp" role="progressbar" aria-label="你的信念"><i id="meHp"></i></div><div class="hpnum" id="meHpNum">信念 100 / 100</div></div>
       </div>
+      <div class="cabinet" id="cabinet"><h3>思維內閣</h3><div class="cl" id="cabList"></div></div>
       <div class="judgecard" id="judgeCard"><h3>裁判計分板</h3><div class="muted">每回合雙方都用同一套標準評分，發言匿名為甲乙、隨機分配。</div><div id="jRows"></div></div>
     </div>
     <div class="log" id="log" aria-live="polite"></div>
@@ -236,6 +260,7 @@ textarea{resize:vertical}
 .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
 </style>
 <div class="modal hidden" id="modal"><div class="report" id="report"></div></div>
+<div class="draft hidden" id="draft"><div class="box"><h2 id="draftTitle">領悟一個新思維</h2><p class="sub" id="draftSub">選一張放進你的思維內閣。思維只影響擲骰與傷害，裁判看不到它們。</p><div class="dcards" id="dcards"></div><div style="margin-top:16px"><button class="btn" id="draftSkip" type="button">都不要，繼續辯論</button></div></div></div>
 <div class="dice hidden" id="dice"><div class="box"><div class="muted" id="diceTitle"></div><div class="num" id="diceNum">?</div><div class="eq" id="diceEq"></div><div class="res" id="diceRes"></div></div></div>
 
 <script>
@@ -264,6 +289,28 @@ const MOVES=[
 const STAT_LABEL={logic:'邏輯',will:'意志',empathy:'共情',rhetoric:'修辭'};
 const STAT_HINT={logic:'拆解矛盾的成功率',will:'堅守立場的成功率',empathy:'觸動人心的成功率',rhetoric:'比喻攻勢的成功率'};
 const BUDGET=24;
+const CARDS=[
+  {id:'hammer',name:'鐵鎚哲學',kind:'邏輯',c:'#E07A5F',eff:'邏輯 +2',flavor:'「用鐵鎚做哲學」——敲一敲，聽聽偶像是不是空心的。',stat:{logic:2}},
+  {id:'camel',name:'駱駝的負重',kind:'意志',c:'#D4AF37',eff:'意志 +2，每回合受到的傷害 −2',flavor:'先學會背起最重的東西，才有資格變成獅子。',stat:{will:2},taken:-2},
+  {id:'dionysus',name:'酒神之醉',kind:'修辭',c:'#6FA3D6',eff:'修辭 +3，共情 −1',flavor:'讓語言跳舞，即使有人因此跌倒。',stat:{rhetoric:3,empathy:-1}},
+  {id:'eagle',name:'鷹與蛇',kind:'共情',c:'#7FB069',eff:'共情 +2',flavor:'驕傲與智慧，在同一座山上相安無事。',stat:{empathy:2}},
+  {id:'eternal',name:'永恆回歸',kind:'稀有',c:'#C08BE0',eff:'每場一次：第一次擲骰失敗時自動重擲',flavor:'如果這一刻要重來無數次，你還願意再擲一次嗎？',reroll:true},
+  {id:'amorfati',name:'愛命運',kind:'稀有',c:'#C08BE0',eff:'擲骰失敗的招式不會被鎖住，可以再試',flavor:'不只是忍受必然，而是愛它。',noLock:true},
+  {id:'will2power',name:'權力意志',kind:'意志',c:'#D4AF37',eff:'擲出 19 也算大成功（傷害 ×1.5）',flavor:'生命不是為了保存自己，而是為了超越自己。',critMin:19},
+  {id:'godisdead',name:'上帝已死',kind:'邏輯',c:'#E07A5F',eff:'查拉圖斯特拉每回合多受 3 點傷害',flavor:'是我們殺了祂。現在，誰來替價值負責？',dealt:3},
+  {id:'lastman',name:'末人的微笑',kind:'共情',c:'#7FB069',eff:'每回合結束回復 4 點信念',flavor:'「我們發明了幸福。」末人說，然後眨了眨眼。',regen:4},
+  {id:'tightrope',name:'走鋼索的人',kind:'稀有',c:'#C08BE0',eff:'所有成功率 +12%，但失敗時立刻失去 5 點信念',flavor:'人是一條繩索，懸在深淵之上。',chance:12,failCost:5},
+  {id:'cave',name:'十年的山洞',kind:'意志',c:'#D4AF37',eff:'親口說（不擲骰）造成的傷害 +40%',flavor:'孤獨十年，終於學會用自己的聲音說話。',freeMul:1.4},
+  {id:'bridge',name:'超人之橋',kind:'修辭',c:'#6FA3D6',eff:'信念低於 35 時，所有成功率 +18%',flavor:'人是一座橋，而不是終點。',lowHp:18}
+];
+const VOICE={
+  logic:{c:'#E07A5F',label:'邏輯 LOGIC',pre:['他剛才偷換了概念。抓住它。','前提不夠撐起他的結論。','他用比喻代替了論證。'],ok:['邏輯在你腦中點頭：這個推論站得住。','矛盾清清楚楚地攤開了。'],no:['邏輯打結了。前提一個接一個從手中滑走。','你想到一半，論證就斷了。']},
+  will:{c:'#D4AF37',label:'意志 VOLITION',pre:['他在試探你會不會退。別退。','承認代價，然後站穩。'],ok:['意志在胸口燃燒。你不退。','你把重量扛了起來。'],no:['意志縮了一下。他的目光太重。','你的腳往後挪了半步。']},
+  empathy:{c:'#7FB069',label:'共情 EMPATHY',pre:['他說到群眾時，聲音裡有一點疲倦。','十年的孤獨，不是驕傲撐得起的。'],ok:['你聽見他話底下的孤獨。','有什麼東西在他眼裡鬆動了。'],no:['你什麼也沒感覺到，只有洞穴的冷。','他把心門關得太緊。']},
+  rhetoric:{c:'#6FA3D6',label:'修辭 RHETORIC',pre:['用他自己的鷹，反啄他。','他的意象有裂縫。'],ok:['比喻在舌尖成形，閃著光。','字句像刀一樣落下。'],no:['字句卡在喉嚨，像吞了一塊石頭。','比喻還沒成形就碎了。']}
+};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const DEFAULT_NAME='無名的來訪者';
 const PRESETS=[
   {name:'哲學系學生',persona:'讀過一點尼采、喜歡追問定義的大學生，冷靜但不服輸',stats:{logic:8,will:6,empathy:4,rhetoric:6}},
   {name:'叛逆者',persona:'不相信任何權威的叛逆青年，說話直接、敢承擔代價',stats:{logic:5,will:9,empathy:4,rhetoric:6}},
@@ -338,7 +385,7 @@ function parseJSON(t){
 
 // ═════════ STATE ═════════
 const S={key:'',model:DEFAULT_MODEL,judgeModel:DEFAULT_JUDGE,bot:null,topic:'',maxRounds:8,round:1,hp:{me:100,zara:100},
-  transcript:[],rounds:[],busy:false,failed:{},over:false,lastZara:'',lastMe:''};
+  transcript:[],rounds:[],busy:false,failed:{},over:false,lastZara:'',lastMe:'',cards:[],rerollUsed:false};
 
 // ═════════ SETUP UI ═════════
 function renderSetup(){
@@ -347,19 +394,34 @@ function renderSetup(){
   $('judgeModel').value=normModel(store.get('judge',DEFAULT_JUDGE),DEFAULT_JUDGE);
   $('modelChips').innerHTML=MODELS.map(([id,n])=>'<button type="button" class="chip" data-m="'+esc(id)+'">'+esc(n)+'</button>').join('');
   syncChips();
-  const bot=store.get('bot',null)||{name:'嵐',persona:PRESETS[0].persona,stats:{...PRESETS[0].stats}};
+  const bot=store.get('bot',null)||{name:DEFAULT_NAME,persona:PRESETS[0].persona,stats:{...PRESETS[0].stats}};
+  if(!bot.name||bot.name==='嵐')bot.name=DEFAULT_NAME;
+  setupStats={...PRESETS[0].stats,...bot.stats};
   $('botName').value=bot.name;$('botPersona').value=bot.persona;
   $('presetChips').innerHTML=PRESETS.map((p,i)=>'<button type="button" class="chip" data-p="'+i+'">'+esc(p.name)+'</button>').join('');
-  $('stats').innerHTML=Object.keys(STAT_LABEL).map(k=>'<div class="stat"><label for="st_'+k+'">'+STAT_LABEL[k]+'</label><input type="range" min="1" max="10" id="st_'+k+'" value="'+(bot.stats[k]||5)+'"><b id="sv_'+k+'"></b><small>'+STAT_HINT[k]+'</small></div>').join('');
+  renderStatBars();
   $('topicSel').innerHTML=TOPICS.map(t=>'<option>'+esc(t)+'</option>').join('');
   const lt=store.get('topic','');if(lt&&TOPICS.includes(lt))$('topicSel').value=lt;else if(lt)$('topicCustom').value=lt;
   updateBudget();
   loadModelIds();
 }
 function syncChips(){document.querySelectorAll('#modelChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.m===$('model').value.trim()));}
-function readStats(){const o={};for(const k of Object.keys(STAT_LABEL))o[k]=+$('st_'+k).value;return o;}
+let setupStats={logic:6,will:6,empathy:6,rhetoric:6};
+const STAT_COLOR={logic:'#E07A5F',will:'#D4AF37',empathy:'#7FB069',rhetoric:'#6FA3D6'};
+function renderStatBars(){
+  $('stats').innerHTML=Object.keys(STAT_LABEL).map(k=>{const v=setupStats[k];
+    return '<div class="stat" style="--c:'+STAT_COLOR[k]+'"><span>'+STAT_LABEL[k]+'</span><button type="button" class="pm" data-k="'+k+'" data-d="-1" aria-label="'+STAT_LABEL[k]+' 減一">−</button>'+
+    '<div class="pips" role="group" aria-label="'+STAT_LABEL[k]+' '+v+' / 10">'+Array.from({length:10},(_,i)=>'<button type="button" class="'+(i<v?'on':'')+'" data-k="'+k+'" data-v="'+(i+1)+'" aria-label="'+STAT_LABEL[k]+' 設為 '+(i+1)+'"></button>').join('')+'</div>'+
+    '<button type="button" class="pm" data-k="'+k+'" data-d="1" aria-label="'+STAT_LABEL[k]+' 加一">+</button><b>'+v+'</b><small>'+STAT_HINT[k]+'</small></div>';}).join('');
+  updateBudget();
+}
+function setStat(k,v){
+  const others=Object.keys(setupStats).filter(x=>x!==k).reduce((a,x)=>a+setupStats[x],0);
+  setupStats[k]=clamp(v,1,Math.min(10,BUDGET-others));renderStatBars();
+}
+function readStats(){return{...setupStats};}
 function updateBudget(){
-  const st=readStats();let sum=0;for(const k in st){sum+=st[k];$('sv_'+k).textContent=st[k];}
+  const st=readStats();let sum=0;for(const k in st)sum+=st[k];
   const el=$('budget');el.textContent='能力點數 '+sum+' / '+BUDGET+(sum>BUDGET?'（超過了，請調低）':'（剩 '+(BUDGET-sum)+' 點）');
   el.classList.toggle('over',sum>BUDGET);
   return sum<=BUDGET;
@@ -408,35 +470,65 @@ function bubble(kind,who,text){
 }
 function sys(text){if(!$('battle').classList.contains('hidden'))bubble('sys','',text);}
 function typing(right,label){const d=document.createElement('div');d.className='typing'+(right?' right':'');d.textContent=label;$('log').appendChild(d);scrollLog();return d;}
-function chanceOf(stat){const dc=dcNow();return clamp(Math.round((21-(dc-stat))/20*100),5,95);}
+const has=id=>S.cards.includes(id);
+const cardObjs=()=>S.cards.map(id=>CARDS.find(c=>c.id===id)).filter(Boolean);
+function effStat(k){let v=S.bot.stats[k];for(const c of cardObjs())v+=(c.stat?.[k]||0);return clamp(v,1,14);}
+function chanceBonus(){let b=0;for(const c of cardObjs()){b+=c.chance||0;if(c.lowHp&&S.hp.me<35)b+=c.lowHp;}return b;}
+function critMin(){return cardObjs().reduce((m,c)=>Math.min(m,c.critMin||20),20);}
+function chanceOf(stat){const dc=dcNow();return clamp(Math.round((21-(dc-stat))/20*100)+chanceBonus(),5,95);}
+function diffLabel(p){return p>=80?'簡單':p>=60?'中等':p>=40?'困難':'艱鉅';}
+function renderCabinet(){
+  $('cabList').innerHTML=S.cards.length?cardObjs().map(c=>'<span class="tcard" style="--c:'+c.c+'" title="'+esc(c.eff+'｜'+c.flavor)+'">'+esc(c.name)+'</span>').join(''):'<span class="muted">還沒有思維</span>';
+  $('meStats').innerHTML=Object.keys(STAT_LABEL).map(k=>{const b=S.bot.stats[k],e=effStat(k);
+    return '<div class="mini" style="--c:'+STAT_COLOR[k]+'"><span>'+STAT_LABEL[k]+'</span><div class="pips">'+Array.from({length:10},(_,i)=>'<span class="'+(i<Math.min(b,e)?'on':i<e?'bonus':'')+'"></span>').join('')+'</div><span>'+e+'</span></div>';}).join('');
+}
+function voice(k,kind,extra){
+  const v=VOICE[k];const d=document.createElement('div');d.className='msg voice';d.style.setProperty('--c',v.c);
+  const w=document.createElement('div');w.className='who';w.textContent=v.label+(extra?' ['+extra+']':'');d.appendChild(w);
+  const t=document.createElement('div');t.textContent=pick(v[kind]);d.appendChild(t);
+  $('log').appendChild(d);scrollLog();
+}
+function offerCards(title,sub){
+  return new Promise(res=>{
+    const pool=CARDS.filter(c=>!S.cards.includes(c.id));
+    if(!pool.length||S.cards.length>=6){res(null);return;}
+    const opts=[];while(opts.length<3&&pool.length)opts.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+    $('draftTitle').textContent=title;$('draftSub').textContent=sub;
+    $('dcards').innerHTML=opts.map((c,i)=>'<button type="button" class="dcard" data-i="'+i+'" style="--c:'+c.c+'"><span class="k">'+esc(c.kind)+'</span><span class="n">'+esc(c.name)+'</span><span class="e">'+esc(c.eff)+'</span><span class="f">'+esc(c.flavor)+'</span></button>').join('');
+    $('draft').classList.remove('hidden');
+    const done=c=>{$('draft').classList.add('hidden');$('dcards').onclick=null;$('draftSkip').onclick=null;if(c){S.cards.push(c.id);bubble('sys','','領悟了新思維：「'+c.name+'」— '+c.eff);}renderCabinet();renderMoves();res(c);};
+    $('dcards').onclick=e=>{const b=e.target.closest('.dcard');if(b)done(opts[+b.dataset.i]);};
+    $('draftSkip').onclick=()=>done(null);
+  });
+}
 function dcNow(){return 8+S.round;}
 function renderMoves(){
   $('moves').innerHTML=MOVES.map((m,i)=>{
-    const st=S.bot.stats[m.id];const p=chanceOf(st);const f=S.failed[m.id];
+    const st=effStat(m.id);const p=chanceOf(st);const f=S.failed[m.id];
     return '<button type="button" class="move'+(f?' failed':'')+'" data-i="'+i+'" style="--c:'+m.color+'"'+(S.busy||S.over||f?' disabled':'')+'>'+
       '<span class="mn">'+esc(m.name)+'</span><span class="md">'+esc(m.desc)+'</span>'+
-      '<span class="mp">'+(f?'本回合失敗':'成功率 '+p+'%')+'<i style="width:'+(f?0:p*0.6)+'px"></i></span></button>';
+      '<span class="mp">'+(f?'本回合失敗':'['+diffLabel(p)+'] 成功率 '+p+'%')+'<i style="width:'+(f?0:p*0.6)+'px"></i></span></button>';
   }).join('');
   $('sendBtn').disabled=S.busy||S.over;$('freeText').disabled=S.busy||S.over;
 }
 function setPrompt(html){$('promptLine').innerHTML=html;}
 function setBusy(b){S.busy=b;renderMoves();$('settleBtn').disabled=b||S.over;}
 
-async function rollDice(move){
-  const stat=S.bot.stats[move.id];const dc=dcNow();
+async function rollDice(move,again){
+  const stat=effStat(move.id);const dc=dcNow();const cm=critMin();
   const box=$('dice');box.classList.remove('hidden');
-  $('diceTitle').textContent=move.name+' · 擲 d20';$('diceRes').textContent='';$('diceEq').textContent='';
+  $('diceTitle').textContent=(again?'永恆回歸 · 重擲 · ':'')+STAT_LABEL[move.id]+' ['+diffLabel(chanceOf(stat))+'：'+dc+'] · 擲 d20';$('diceRes').textContent='';$('diceEq').textContent='';
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   for(let k=0;k<(reduce?1:10);k++){$('diceNum').textContent=1+Math.floor(Math.random()*20);await sleep(55);}
   const r=1+Math.floor(Math.random()*20);
-  const total=r+stat;const ok=r===20||(r!==1&&total>=dc);
+  const total=r+stat;const crit=r>=cm;const ok=crit||(r!==1&&total>=dc);
   $('diceNum').textContent=r;
   $('diceEq').textContent=r+' + '+STAT_LABEL[move.id]+' '+stat+' = '+total+'　目標 '+dc;
-  $('diceRes').textContent=r===20?'大成功！傷害 ×1.5':r===1?'大失敗':ok?'成功':'失敗';
+  $('diceRes').textContent=crit?'大成功！傷害 ×1.5':r===1?'大失敗':ok?'成功':'失敗';
   $('diceRes').className='res '+(ok?'ok':'no');
   await sleep(reduce?600:1100);
   box.classList.add('hidden');
-  return{ok,crit:r===20,r,total,dc};
+  return{ok,crit,r,total,dc};
 }
 
 // ═════════ PROMPTS ═════════
@@ -458,6 +550,7 @@ function zaraMessages(){
 function lineMessages(move){
   return [{role:'system',content:'你是辯手「'+S.bot.name+'」。人設：'+S.bot.persona+'。你正在洞穴裡與查拉圖斯特拉辯論「'+S.topic+'」。'},
     {role:'user',content:'查拉圖斯特拉剛說：「'+S.lastZara+'」\n'+(S.lastMe?'你上一句說過：「'+S.lastMe+'」（不要重複）\n':'')+
+      (S.cards.length?'你腦中的思維（讓它們微微影響語氣，不要念出名稱）：'+cardObjs().map(c=>c.name).join('、')+'\n':'')+
       '這一招是【'+move.name+'】：'+move.style+'\n寫出你這回合的發言：繁體中文，2 到 4 句，總長不超過 140 字，直接對他說話，必須回應他剛才的具體說法，語氣符合你的人設。\n只輸出發言本身，不要引號、不要標題、不要旁白或說明。'}];
 }
 const CRIT4=['relevance','reasoning','rebuttal','depth'];
@@ -493,16 +586,17 @@ async function startBattle(){
   S.model=normModel($('model').value,DEFAULT_MODEL);S.judgeModel=normModel($('judgeModel').value,DEFAULT_JUDGE);
   const ids=await loadModelIds();
   if(ids&&ids.length){if(!ids.includes(S.model))S.model=fallbackFor(S.model,ids);if(!ids.includes(S.judgeModel))S.judgeModel=fallbackFor(S.judgeModel,ids);}
-  S.bot={name:$('botName').value.trim()||'無名辯手',persona:$('botPersona').value.trim()||'一位來訪的思考者',stats:readStats()};
+  S.bot={name:$('botName').value.trim()||DEFAULT_NAME,persona:$('botPersona').value.trim()||'一位來訪的思考者',stats:readStats()};
   S.topic=$('topicCustom').value.trim()||$('topicSel').value;
   S.maxRounds=+$('rounds').value;
   store.set('key',S.key);store.set('model',S.model);store.set('judge',S.judgeModel);store.set('bot',S.bot);store.set('topic',S.topic);
-  Object.assign(S,{round:1,hp:{me:100,zara:100},transcript:[],rounds:[],busy:false,failed:{},over:false,lastZara:'',lastMe:''});
+  Object.assign(S,{round:1,hp:{me:100,zara:100},transcript:[],rounds:[],busy:false,failed:{},over:false,lastZara:'',lastMe:'',cards:[],rerollUsed:false,_lastReport:false});
   $('log').innerHTML='';$('jRows').innerHTML='';$('freeText').value='';
   $('meName').textContent=S.bot.name;$('meSub').textContent=S.bot.persona.slice(0,26);
   $('topicLabel').textContent=S.topic;
   $('setup').classList.add('hidden');$('battle').classList.remove('hidden');$('modal').classList.add('hidden');
-  hpPaint();
+  hpPaint();renderCabinet();setBusy(true);
+  await offerCards('開局：選一個起始思維','你帶著什麼想法走進洞穴？選一張起始思維卡。');
   bubble('sys','','對手模型 '+S.model+' · 裁判模型 '+S.judgeModel+(S.model===S.judgeModel?'（同一模型，建議分開）':''));
   setBusy(true);setPrompt('查拉圖斯特拉正從洞穴深處走出來…');
   await zaraSpeak();
@@ -519,6 +613,7 @@ async function zaraSpeak(){
     t.remove();
     S.transcript.push({who:'zara',text:txt});S.lastZara=txt;
     bubble('zara','查拉圖斯特拉',txt);
+    if(S.bot){const ks=Object.keys(STAT_LABEL).sort((a,b)=>effStat(b)-effStat(a));const k=Math.random()<0.6?ks[0]:ks[1];if(Math.random()<0.75)voice(k,'pre','被動');}
     return txt;
   }catch(e){
     t.remove();
@@ -530,10 +625,15 @@ async function onMove(i){
   if(S.busy||S.over)return;
   const move=MOVES[i];if(S.failed[move.id])return;
   setBusy(true);
-  const roll=await rollDice(move);
+  const pct=chanceOf(effStat(move.id));
+  let roll=await rollDice(move);
+  if(!roll.ok&&has('eternal')&&!S.rerollUsed){S.rerollUsed=true;bubble('sys','','思維「永恆回歸」發動：這一刻重來一次。');roll=await rollDice(move,true);}
+  voice(move.id,roll.ok?'ok':'no',diffLabel(pct)+'：'+(roll.ok?'成功':'失敗'));
   if(!roll.ok){
-    S.failed[move.id]=true;
-    bubble('sys','',move.name+' 檢定失敗（'+roll.r+'+'+S.bot.stats[move.id]+'='+roll.total+'，目標 '+roll.dc+'）。換你自己反駁，或試試別招。');
+    if(!has('amorfati'))S.failed[move.id]=true;
+    const fc=cardObjs().reduce((a,c)=>a+(c.failCost||0),0);
+    if(fc){S.hp.me=clamp(S.hp.me-fc,0,100);hpPaint();hitFx('me',fc);if(S.hp.me<=0){S.over=true;setTimeout(()=>finish('ko'),600);return;}}
+    bubble('sys','',move.name+' 檢定失敗（'+roll.r+'+'+effStat(move.id)+'='+roll.total+'，目標 '+roll.dc+'）'+(fc?'，走鋼索的代價 -'+fc:'')+'。換你自己反駁，或試試別招。');
     setBusy(false);
     setPrompt('<b>檢定失敗</b>：在下方自己打字反駁（一樣由裁判評分），或改用其他招式。');
     $('freeText').focus();
@@ -576,6 +676,7 @@ async function playerTurn(text,meta){
   S.round++;S.failed={};
   hpPaint();
   if(S.round>S.maxRounds){await finish('rounds');return;}
+  if((S.round-1)%2===0)await offerCards('領悟一個新思維','第 '+(S.round-1)+' 回合結束。選一張放進思維內閣（思維只影響擲骰與傷害，裁判看不到）。');
   setBusy(false);
   promptChoose();
 }
@@ -600,7 +701,11 @@ function applyRound(r,meta,meText,zText){
   let dZ=Math.round(4+Math.max(0,P-Z)*1.6+P*0.25);
   let dM=Math.round(4+Math.max(0,Z-P)*1.6+Z*0.25);
   if(meta.crit)dZ=Math.round(dZ*1.5);
+  for(const c of cardObjs()){dZ+=c.dealt||0;dM+=c.taken||0;if(!meta.move&&c.freeMul)dZ=Math.round(dZ*c.freeMul);}
+  dM=Math.max(0,dM);
+  const regen=cardObjs().reduce((a,c)=>a+(c.regen||0),0);
   S.hp.zara=clamp(S.hp.zara-dZ,0,100);S.hp.me=clamp(S.hp.me-dM,0,100);
+  if(regen&&S.hp.me>0&&S.hp.zara>0)S.hp.me=clamp(S.hp.me+regen,0,100);
   S.rounds.push({round:S.round,P,Z,dZ,dM,reason:r.reason,move:meta.move?meta.move.name:'親口說',me:r.me,zara:r.zara,meText,zText});
   const d=bubble('judge','裁判 · 第 '+S.round+' 回合','');
   d.lastChild.remove();
@@ -671,10 +776,10 @@ function renderReport(o){
 
 // ═════════ EVENTS ═════════
 renderSetup();
-$('stats').addEventListener('input',updateBudget);
+$('stats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(b.dataset.v)setStat(k,+b.dataset.v);else setStat(k,setupStats[k]+(+b.dataset.d));});
 $('model').addEventListener('input',syncChips);
 $('modelChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('model').value=b.dataset.m;syncChips();});
-$('presetChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const p=PRESETS[+b.dataset.p];$('botPersona').value=p.persona;for(const k in p.stats)$('st_'+k).value=p.stats[k];updateBudget();});
+$('presetChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const p=PRESETS[+b.dataset.p];$('botPersona').value=p.persona;setupStats={...p.stats};renderStatBars();});
 $('randTopic').addEventListener('click',()=>{$('topicCustom').value='';$('topicSel').value=TOPICS[Math.floor(Math.random()*TOPICS.length)];});
 $('testBtn').addEventListener('click',testConn);
 $('startBtn').addEventListener('click',startBattle);
