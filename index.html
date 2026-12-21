@@ -1146,7 +1146,7 @@ body { padding-top: 36px; } /* compensate banner height */
           </div>
           <div class="cc-api-row">
             <span class="cc-lbl">模型</span>
-            <input class="cc-api-in" id="cc-api-model" value="openrouter/owl-alpha" placeholder="openrouter/xxx">
+            <input class="cc-api-in" id="cc-api-model" value="deepseek/deepseek-v4.1-flash" placeholder="provider/model（可輸入任何 OpenRouter 模型）" list="or-model-list" autocomplete="off"><datalist id="or-model-list"></datalist>
           </div>
           <div class="cc-api-note">⚠️ 本版需填入您自己的 <a href="https://openrouter.ai/keys" target="_blank" style="color:var(--gold)">OpenRouter API Key</a>（免費申請）。Key 儲存在瀏覽器本地，不會上傳。</div>
           <div class="cc-api-status" id="cc-api-status"></div>
@@ -1155,35 +1155,30 @@ body { padding-top: 36px; } /* compensate banner height */
         <div class="cc-model-zone" style="margin-top:10px">
           <div class="cc-model-lbl">模型選擇</div>
           <div class="cc-model-grid" id="cc-model-grid">
-            <button class="cc-model-opt" onclick="setCCModel('deepseek/deepseek-v4-flash')">
-              <span class="cm-name">DS V4</span>
-              <span class="cm-desc">DeepSeek V4 Flash</span>
+            <button class="cc-model-opt" onclick="setCCModel('deepseek/deepseek-v4.1-flash')">
+              <span class="cm-name">DS V4.1</span>
+              <span class="cm-desc">DeepSeek V4.1 Flash（預設）</span>
               <span class="cm-speed">⚡⚡⚡⚡</span>
             </button>
-            <button class="cc-model-opt" onclick="setCCModel('qwen/qwen3.5-flash-02-23')">
-              <span class="cm-name">Q3.5</span>
-              <span class="cm-desc">Qwen3.5 Flash</span>
+            <button class="cc-model-opt" onclick="setCCModel('z-ai/glm-5.3-flash')">
+              <span class="cm-name">GLM 5.3</span>
+              <span class="cm-desc">GLM 5.3 Flash · 中文細膩</span>
               <span class="cm-speed">⚡⚡⚡⚡</span>
             </button>
-            <button class="cc-model-opt" onclick="setCCModel('qwen/qwen3-8b')">
-              <span class="cm-name">Q3-8B</span>
-              <span class="cm-desc">Qwen3 8B</span>
+            <button class="cc-model-opt" onclick="setCCModel('tencent/hy4-flash')">
+              <span class="cm-name">Hy4</span>
+              <span class="cm-desc">騰訊混元 Hy4 Flash</span>
+              <span class="cm-speed">⚡⚡⚡</span>
+            </button>
+            <button class="cc-model-opt" onclick="setCCModel('openai/gpt-6-luna')">
+              <span class="cm-name">Luna</span>
+              <span class="cm-desc">OpenAI GPT-6 Luna</span>
               <span class="cm-speed">⚡⚡⚡</span>
             </button>
             <button class="cc-model-opt" onclick="setCCModel('google/gemini-2.5-flash-lite')">
-              <span class="cm-name">Gemini</span>
-              <span class="cm-desc">Gemini 2.5 Flash Lite</span>
+              <span class="cm-name">G-Lite</span>
+              <span class="cm-desc">Gemini 2.5 Flash Lite · 最省</span>
               <span class="cm-speed">⚡⚡⚡</span>
-            </button>
-            <button class="cc-model-opt" onclick="setCCModel('xiaomi/mimo-v2-flash')">
-              <span class="cm-name">MiMo</span>
-              <span class="cm-desc">Xiaomi MiMo V2</span>
-              <span class="cm-speed">⚡⚡⚡</span>
-            </button>
-            <button class="cc-model-opt" onclick="setCCModel('openrouter/owl-alpha')">
-              <span class="cm-name">Owl α</span>
-              <span class="cm-desc">Owl Alpha</span>
-              <span class="cm-speed">⚡⚡</span>
             </button>
           </div>
         </div>
@@ -1386,11 +1381,11 @@ body { padding-top: 36px; } /* compensate banner height */
   <div class="sov-model-pick">
     <div class="sov-model-lbl">AI 模型 · MODEL</div>
     <div class="sov-model-btns" id="sov-model-btns">
-      <button class="sov-model-btn" onclick="setSovModel('deepseek/deepseek-v4-flash')" title="DeepSeek V4 Flash">DS V4</button>
-      <button class="sov-model-btn" onclick="setSovModel('qwen/qwen3.5-flash-02-23')" title="Qwen3.5 Flash">Q3.5</button>
-      <button class="sov-model-btn" onclick="setSovModel('qwen/qwen3-8b')" title="Qwen3 8B">Q3-8B</button>
+      <button class="sov-model-btn" onclick="setSovModel('deepseek/deepseek-v4.1-flash')" title="DeepSeek V4.1 Flash">DS 4.1</button>
+      <button class="sov-model-btn" onclick="setSovModel('z-ai/glm-5.3-flash')" title="GLM 5.3 Flash">GLM</button>
+      <button class="sov-model-btn" onclick="setSovModel('tencent/hy4-flash')" title="Hunyuan Hy4 Flash">Hy4</button>
+      <button class="sov-model-btn" onclick="setSovModel('openai/gpt-6-luna')" title="GPT-6 Luna">Luna</button>
       <button class="sov-model-btn" onclick="setSovModel('google/gemini-2.5-flash-lite')" title="Gemini 2.5 Flash Lite">G-Lite</button>
-      <button class="sov-model-btn" onclick="setSovModel('openrouter/owl-alpha')" title="Owl Alpha">Owl</button>
     </div>
   </div>
 </div>
@@ -1400,7 +1395,79 @@ body { padding-top: 36px; } /* compensate banner height */
 //  CONFIG
 // ════════════════════════════════════════
 // const API_KEY removed (v2 BYOK mode)
-const DEFAULT_MODEL = 'deepseek/deepseek-v4-flash';
+const DEFAULT_MODEL = 'deepseek/deepseek-v4.1-flash';
+// 2026-12 更新：OpenRouter 上目前最常用、回應最快且中文表現好的模型
+const RECOMMENDED_MODELS=[
+  {id:'deepseek/deepseek-v4.1-flash',name:'DS V4.1',desc:'DeepSeek V4.1 Flash（預設）',speed:'⚡⚡⚡⚡'},
+  {id:'z-ai/glm-5.3-flash',name:'GLM 5.3',desc:'GLM 5.3 Flash · 中文細膩',speed:'⚡⚡⚡⚡'},
+  {id:'tencent/hy4-flash',name:'Hy4',desc:'騰訊混元 Hy4 Flash',speed:'⚡⚡⚡'},
+  {id:'openai/gpt-6-luna',name:'Luna',desc:'OpenAI GPT-6 Luna',speed:'⚡⚡⚡'},
+  {id:'google/gemini-2.5-flash-lite',name:'G-Lite',desc:'Gemini 2.5 Flash Lite · 最省',speed:'⚡⚡⚡'}
+];
+const LEGACY_MODELS=['openrouter/owl-alpha','owl-alpha','deepseek/deepseek-v4-flash','qwen/qwen3.5-flash-02-23','qwen/qwen3-8b','xiaomi/mimo-v2-flash'];
+function normalizeModel(m){m=String(m||'').trim();if(!m||LEGACY_MODELS.includes(m))return DEFAULT_MODEL;return m;}
+try{const _m=localStorage.getItem('zara_api_model');if(_m!==normalizeModel(_m))localStorage.setItem('zara_api_model',normalizeModel(_m));}catch(_){}
+// 依用途分層的 temperature：台詞高溫求多樣、裁判低溫求穩定
+function tempForLabel(label){const l=String(label||'');if(/裁判|結算/.test(l))return 0.2;if(/測試|原型/.test(l))return 0.3;if(/玩家/.test(l))return 0.8;return 0.9;}
+let _modelIdsCache=null;
+async function fetchModelIds(){
+  if(_modelIdsCache)return _modelIdsCache;
+  try{
+    const r=await fetch('https://openrouter.ai/api/v1/models');
+    if(!r.ok)return null;
+    const j=await r.json();
+    _modelIdsCache=(j.data||[]).map(x=>x.id);
+    const dl=document.getElementById('or-model-list');
+    if(dl)dl.innerHTML=_modelIdsCache.slice().sort().map(id=>'<option value="'+id.replace(/"/g,'&quot;')+'">').join('');
+    return _modelIdsCache;
+  }catch(_){return null;}
+}
+function pickFallbackModel(bad,ids){
+  const cands=RECOMMENDED_MODELS.map(m=>m.id).filter(id=>id!==bad);
+  if(ids&&ids.length){
+    const fam=String(bad||'').split(':')[0];
+    const same=ids.find(id=>id!==bad&&(id.startsWith(fam+'-')||fam.startsWith(id)));
+    if(same)return same;
+    const hit=cands.find(id=>ids.includes(id));
+    if(hit)return hit;
+  }
+  return cands[0];
+}
+function buildChatBody(model,messages,maxTokens,label,lean){
+  const body={model,messages,max_tokens:maxTokens,temperature:tempForLabel(label)};
+  if(!lean){body.reasoning={enabled:false};body.provider={sort:'throughput'};}
+  return body;
+}
+// 統一的 OpenRouter 呼叫：400 自動去掉進階參數重試、429/5xx 重試一次、無效模型自動換備援
+async function postChat(key,model,messages,maxTokens,label){
+  const headers={'Content-Type':'application/json','Authorization':'Bearer '+key,'X-Title':'Debate Zarathustra'};
+  let lean=false,cur=model,tries=0,lastErr=null;
+  while(tries<4){
+    tries++;
+    let res;
+    try{res=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers,body:JSON.stringify(buildChatBody(cur,messages,maxTokens,label,lean))});}
+    catch(e){lastErr=new Error('連線失敗：'+(e.message||e));await new Promise(r=>setTimeout(r,1200));continue;}
+    if(res.ok){const data=await res.json();data._usedModel=cur;return data;}
+    let message='API錯誤 '+res.status;
+    try{const err=await res.json();message=err.error?.message||message;}catch(_){}
+    lastErr=new Error(message);lastErr.status=res.status;
+    if(res.status===401||res.status===402)break;
+    if((res.status===404||/not a valid model|No endpoints|model.*not found/i.test(message))){
+      const ids=await fetchModelIds();
+      const fb=pickFallbackModel(cur,ids);
+      if(fb&&fb!==cur){
+        try{addSysMsg&&addSysMsg('⚙ 模型「'+esc(cur)+'」目前無法使用，自動改用 '+esc(fb)+'。');}catch(_){}
+        cur=fb;state.apiModel=fb;try{localStorage.setItem('zara_api_model',fb);const i=document.getElementById('cc-api-model');if(i)i.value=fb;}catch(_){}
+        continue;
+      }
+      break;
+    }
+    if(res.status===400&&!lean){lean=true;continue;}
+    if(res.status===429||res.status>=500){await new Promise(r=>setTimeout(r,1500));continue;}
+    break;
+  }
+  throw lastErr||new Error('API 呼叫失敗');
+}
 const HARDCODED_KEY = ''; // v2 BYOK: 無內建 key，請在下方填入您自己的 OpenRouter API Key
 const MAX_AI_INPUT_CHARS = 2500;
 const MAX_AI_HISTORY_MESSAGES = 6;
@@ -1706,14 +1773,10 @@ function initAiSovietPanel(){
 async function fetchOpenRouterRaw(url,headers,body,activityLabel){
   aiFetchBegin(activityLabel||'OpenRouter');
   try{
-    const res=await fetch(url,{method:'POST',headers,body});
-    if(!res.ok){
-      let message='API錯誤 '+res.status;
-      try{const err=await res.json();message=err.error?.message||message;}catch(_){message=await res.text()||message;}
-      aiTriggerAlarm('API '+res.status);
-      throw new Error(message);
-    }
-    return res.json();
+    const b=JSON.parse(body);
+    const key=String(headers.Authorization||'').replace(/^Bearer\s+/,'');
+    try{return await postChat(key,normalizeModel(b.model),b.messages,b.max_tokens,activityLabel);}
+    catch(e){aiTriggerAlarm('API '+(e.status||''));throw new Error('API '+e.message);}
   }catch(e){
     if(!String(e.message||'').startsWith('API'))aiTriggerAlarm('連線失敗');
     throw e;
@@ -1795,7 +1858,7 @@ function loadSlot(id){
   state.archeType=sv.archeType||'';
   state.archeBonus=sv.archeBonus||'';
   state.apiKey=sv.apiKey||'';
-  state.apiModel=sv.apiModel||DEFAULT_MODEL;
+  state.apiModel=normalizeModel(sv.apiModel);
   state.dialogueHistory=sv.dialogueHistory||[];
   state.ultraUsed=!!sv.ultraUsed;
   state.battlefieldMode=sv.battlefieldMode||'night';
@@ -1960,7 +2023,7 @@ function initCharCrea(){
   CC.arche=null;CC.archeType='';CC.archeBonus=null;
   $('cc-name').value='';
   $('cc-api-key').value=localStorage.getItem('zara_api_key')||'';
-  $('cc-api-model').value=localStorage.getItem('zara_api_model')||DEFAULT_MODEL;
+  $('cc-api-model').value=normalizeModel(localStorage.getItem('zara_api_model'));
   $('cc-arche-input').value='';
   $('cc-arche-preview').classList.remove('visible');
   $('cc-arche-status').textContent='';
@@ -2210,6 +2273,13 @@ async function testAPI(){
   const st=$('cc-api-status');
   if(!key){st.textContent='請先輸入 API Key';st.className='cc-api-status err';return;}
   st.textContent='測試中...';st.className='cc-api-status testing';
+  const ids=await fetchModelIds();
+  if(ids&&ids.length&&!ids.includes(model)){
+    const fb=pickFallbackModel(model,ids);
+    st.textContent='⚠️ 找不到模型「'+model+'」，已改用 '+fb+'，再測試一次…';
+    $('cc-api-model').value=fb;try{setCCModel(fb);}catch(_){}
+    return testAPI();
+  }
   try{
     await fetchOpenRouterRaw(
       'https://openrouter.ai/api/v1/chat/completions',
@@ -2217,7 +2287,7 @@ async function testAPI(){
       JSON.stringify({model,messages:[{role:'user',content:'Reply with just: OK'}],max_tokens:10}),
       '測試連線…'
     );
-    st.textContent='✅ 連接成功！';st.className='cc-api-status ok';
+    st.textContent='✅ 連接成功！模型：'+model;st.className='cc-api-status ok';
   }catch(e){st.textContent='❌ 無法連接：'+e.message;st.className='cc-api-status err';}
 }
 
@@ -3310,7 +3380,7 @@ function startGame(){
   const zf0=factionZealot();
   if(zf0)state.disposition=Math.max(15,state.disposition-10);
   state.apiKey=$('cc-api-key').value.trim()||getApiKey();
-  state.apiModel=$('cc-api-model').value.trim()||DEFAULT_MODEL;
+  state.apiModel=normalizeModel($('cc-api-model').value);
   if(state.apiKey)localStorage.setItem('zara_api_key',state.apiKey);
   localStorage.setItem('zara_api_model',state.apiModel);
   // Roguelike objective init
@@ -3579,6 +3649,31 @@ async function generateExposureInsight(zaraReply, playerText, roll, skill, total
   }
 }
 
+function parseReflection(text){
+  const m=String(text||'').match(/```json\s*([\s\S]*?)```/)||String(text||'').match(/(\{[^{}]*"winner"[\s\S]*\})\s*$/);
+  if(!m)return null;
+  try{
+    const o=JSON.parse(m[1]);
+    try{
+      const log=JSON.parse(localStorage.getItem('zara_reflections')||'[]');
+      log.push({at:new Date().toLocaleString(),topic:state.debateTopic||'',...o});
+      localStorage.setItem('zara_reflections',JSON.stringify(log.slice(-20)));
+    }catch(_){}
+    state.lastReflection=o;
+    return o;
+  }catch(_){return null;}
+}
+function renderReflection(o){
+  if(!o)return '';
+  const r=o.rubric||{};
+  const rows=[['論點清晰','clarity'],['回應對方','responsiveness'],['指出矛盾','contradiction'],['哲學深度','depth'],['承擔代價','cost']]
+    .map(([n,k])=>{const v=Math.max(0,Math.min(10,Number(r[k])||0));return '<div style="display:flex;gap:8px;align-items:center;margin:2px 0"><span style="width:5.5em">'+n+'</span><span style="flex:1;height:8px;background:rgba(255,255,255,.12)"><span style="display:block;height:8px;width:'+(v*10)+'%;background:var(--gold,#c9a227)"></span></span><b>'+v+'</b></div>';}).join('');
+  return '<div class="refl" style="margin-top:12px;padding:10px;border:1px solid rgba(201,162,39,.5)"><div style="font-weight:700;margin-bottom:6px">🪞 反思迴圈 · 裁判評分（JSON 結構化輸出）</div>'+rows+
+    (o.weakest_line?'<p style="margin:8px 0 2px">你最弱的一句：<i>'+esc(o.weakest_line)+'</i></p>':'')+
+    (o.rewrite?'<p style="margin:2px 0">更強的版本：<b>'+esc(o.rewrite)+'</b></p>':'')+
+    (o.advice?'<p style="margin:2px 0">下一局建議：'+esc(o.advice)+'</p>':'')+'</div>';
+}
+
 async function settleDebate(){
   if(state.isProcessing)return;
   if(!state.dialogueHistory||state.dialogueHistory.length<2){
@@ -3633,17 +3728,23 @@ async function settleDebate(){
 
 不要客套，不要安慰。像真正的裁判一樣直接。
 
+最後，在報告的最末尾，另外輸出一個 \`\`\`json 程式碼區塊（反思迴圈用），格式嚴格如下：
+{"winner":"player 或 zara 或 draw","rubric":{"clarity":0-10,"responsiveness":0-10,"contradiction":0-10,"depth":0-10,"cost":0-10},"weakest_line":"逐字引用玩家最弱的一句","rewrite":"把那一句改寫成更強的版本（繁體中文，2-3 句）","advice":"下一局最該改進的一件事（一句話）"}
+
 完整辯論紀錄：
-\${truncateText(transcript,12000)}`;
+${truncateText(transcript,12000)}`;
 
   try{
     const data=await callOpenRouter([{role:'user',content:settlementPrompt}],3000,'OpenRouter · 結算裁判');
-    const result=data.choices?.[0]?.message?.content||'結算失敗：AI 沒有回傳內容。';
+    const raw=data.choices?.[0]?.message?.content||'結算失敗：AI 沒有回傳內容。';
+    const refl=parseReflection(raw);
+    const result=raw.replace(/```json[\s\S]*?```/g,'').replace(/```[\s\S]*$/,'').trim()+renderReflection(refl);
     saveSettlementReport(result);
     addSysMsg(result);
     const plain=stripHTML(result);
-    const playerWin=/勝者[：:]\s*玩家|勝者[：:]\s*平手/i.test(plain)||(state.playerName&&new RegExp('勝者[：:]\\s*'+state.playerName.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(plain));
-    const zaraWin=/勝者[：:]\s*查拉圖斯特拉/i.test(plain);
+    let playerWin=/勝者[：:]\s*玩家|勝者[：:]\s*平手/i.test(plain)||(state.playerName&&new RegExp('勝者[：:]\\s*'+state.playerName.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(plain));
+    let zaraWin=/勝者[：:]\s*查拉圖斯特拉/i.test(plain);
+    if(refl&&refl.winner){playerWin=/player|draw/i.test(refl.winner);zaraWin=/zara/i.test(refl.winner);}
     if(playerWin&&!zaraWin){
       state.debateWon=true;
       bumpDebateScore(100);
@@ -3787,28 +3888,12 @@ function truncateText(text,max){
 async function callOpenRouter(messages,maxTokens,activityLabel='OpenRouter'){
   aiFetchBegin(activityLabel);
   try{
-    const res=await fetch('https://openrouter.ai/api/v1/chat/completions',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Authorization':'Bearer '+(state.apiKey||getApiKey())},
-      body:JSON.stringify({
-        model:state.apiModel||DEFAULT_MODEL,
-        messages,
-        max_tokens:maxTokens,
-        temperature:0.7
-      })
-    });
-    if(!res.ok){
-      let message='API錯誤 '+res.status;
-      try{
-        const err=await res.json();
-        message=err.error?.message||message;
-      }catch(_){
-        message=await res.text()||message;
-      }
-      aiTriggerAlarm('API '+res.status);
-      throw new Error(message);
+    try{
+      return await postChat(state.apiKey||getApiKey(),normalizeModel(state.apiModel),messages,maxTokens,activityLabel);
+    }catch(e){
+      aiTriggerAlarm('API '+(e.status||''));
+      throw new Error('API錯誤：'+e.message);
     }
-    return res.json();
   }catch(e){
     if(!/API/.test(String(e.message||'')))aiTriggerAlarm('AI 錯誤');
     throw e;
@@ -4275,7 +4360,7 @@ function setSovModel(m){
 }
 // 初始高亮當前模型
 (function initModelBtns(){
-  var cur = localStorage.getItem('zara_api_model') || 'deepseek/deepseek-v4-flash';
+  var cur = normalizeModel(localStorage.getItem('zara_api_model'));
   document.querySelectorAll('.sov-model-btn').forEach(function(b){
     b.classList.toggle('active', b.getAttribute('onclick').includes("'"+cur+"'"));
   });
@@ -4300,7 +4385,7 @@ function setCCModel(m) {
   if(typeof setSovModel === 'function') setSovModel(m);
 }
 function initCCModelGrid() {
-  var cur = localStorage.getItem('zara_api_model') || 'deepseek/deepseek-v4-flash';
+  var cur = normalizeModel(localStorage.getItem('zara_api_model'));
   document.querySelectorAll('#cc-model-grid .cc-model-opt').forEach(function(b){
     var oc = b.getAttribute('onclick') || '';
     b.classList.toggle('active', oc.includes("'" + cur + "'"));

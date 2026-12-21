@@ -50,9 +50,17 @@ nietzsche-debate/
 
 ## 技術細節
 
-- 純前端：零依賴，單一 HTML 檔案
-- 型號：`louise`（OpenRouter 端點存檔）用於遊戲內關鍵字偵測
-- 所有 API 請求經由 `maxLength` 與 `temperature` 控制
+- 純前端：零依賴，單一 HTML 檔案，BYOK（自備 OpenRouter Key，只存在瀏覽器 localStorage）
+- 預設模型：`deepseek/deepseek-v4.1-flash`；內建推薦：GLM 5.3 Flash、Hy4 Flash、GPT-6 Luna、Gemini 2.5 Flash Lite，也可輸入任何 OpenRouter 模型 ID（欄位會從 OpenRouter 模型清單自動補完）
+- 模型失效時自動改用可用的備援模型；請求優先走吞吐量最高的供應商（`provider.sort = throughput`）並關閉推理模式，回應更快
+- temperature 分層：查拉圖斯特拉台詞 0.9、玩家台詞 0.8、AI 裁判 0.2
+- AI 裁判輸出 JSON 結構化評分（五項 rubric、最弱的一句、改寫版本、下一局建議），結果存進 `localStorage`（反思迴圈）
+
+### 2026-12 更新
+
+- 修正：舊的預設模型（`openrouter/owl-alpha` 等）已下架，導致整個遊戲無法回應
+- 修正：結算裁判的 prompt 沒有真的帶入辯論紀錄
+- 新增：反思迴圈評分、模型清單自動補完、失敗自動重試與備援
 
 ---
 
