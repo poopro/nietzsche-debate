@@ -78,9 +78,10 @@ textarea{resize:vertical}
       <div class="field"><label for="model">對手模型</label>
         <input id="model" type="text" list="models" autocomplete="off"></div>
       <div class="chips" id="modelChips"></div>
-      <div class="field"><label for="judgeModel">裁判模型（建議與對手不同，避免偏袒自己生成的台詞）</label>
+      <div class="field"><label for="judgeModel">裁判 A（建議與對手不同，避免偏袒自己生成的台詞）</label>
         <input id="judgeModel" type="text" list="models" autocomplete="off"></div>
-      <div class="field"><label for="judgeModel2">第二位裁判（不同家族，兩位組成評審團取平均）</label>
+      <div class="chips" id="judgeChips1"></div>
+      <div class="field"><label for="judgeModel2">裁判 B（再選另一家，兩位組成評審團取平均）</label>
         <input id="judgeModel2" type="text" list="models" autocomplete="off"></div>
       <div class="chips" id="judgeChips"></div>
       <datalist id="models"></datalist>
@@ -292,7 +293,7 @@ const MODELS=[
   ['anthropic/claude-haiku-5.5','Claude Haiku 5.5'],
   ['anthropic/claude-sonnet-5.5','Claude Sonnet 5.5']
 ];
-const JUDGE_CHIPS=[['anthropic/claude-haiku-5.5','Claude Haiku 5.5'],['anthropic/claude-sonnet-5.5','Claude Sonnet 5.5'],['openai/gpt-6-luna','GPT-6 Luna'],['z-ai/glm-5.3-flash','GLM 5.3 Flash']];
+const JUDGE_CHIPS=[['z-ai/glm-5.3-flash','GLM 5.3 Flash'],['anthropic/claude-haiku-5.5','Claude Haiku 5.5'],['anthropic/claude-sonnet-5.5','Claude Sonnet 5.5'],['openai/gpt-6-luna','GPT-6 Luna'],['tencent/hy4-flash','Hy4 Flash']];
 const LEGACY=['openrouter/owl-alpha','deepseek/deepseek-v4-flash','qwen/qwen3.5-flash-02-23','qwen/qwen3-8b','xiaomi/mimo-v2-flash'];
 const MOVES=[
   {id:'logic',name:'邏輯 · 拆解矛盾',desc:'抓出他論證裡的矛盾與偷換概念',color:'#E07A5F',
@@ -417,7 +418,8 @@ function renderSetup(){
   if(!store.get('judge2_v2',false)){if(store.get('judge2','')==='openai/gpt-6-luna')store.set('judge2',DEFAULT_JUDGE2);store.set('judge2_v2',true);}
   $('judgeModel2').value=normModel(store.get('judge2',DEFAULT_JUDGE2),DEFAULT_JUDGE2);
   $('modelChips').innerHTML=MODELS.map(([id,n])=>'<button type="button" class="chip" data-m="'+esc(id)+'">'+esc(n)+'</button>').join('');
-  $('judgeChips').innerHTML=JUDGE_CHIPS.map(([id,n])=>'<button type="button" class="chip" data-j="'+esc(id)+'">裁判二：'+esc(n)+'</button>').join('');
+  $('judgeChips1').innerHTML=JUDGE_CHIPS.map(([id,n])=>'<button type="button" class="chip" data-j="'+esc(id)+'">A：'+esc(n)+'</button>').join('');
+  $('judgeChips').innerHTML=JUDGE_CHIPS.map(([id,n])=>'<button type="button" class="chip" data-j="'+esc(id)+'">B：'+esc(n)+'</button>').join('');
   syncChips();
   const bot=store.get('bot',null)||{name:DEFAULT_NAME,persona:PRESETS[0].persona,stats:{...PRESETS[0].stats}};
   if(!bot.name||bot.name==='嵐')bot.name=DEFAULT_NAME;
@@ -430,7 +432,7 @@ function renderSetup(){
   updateBudget();
   loadModelIds();
 }
-function syncChips(){document.querySelectorAll('#modelChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.m===$('model').value.trim()));document.querySelectorAll('#judgeChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.j===$('judgeModel2').value.trim()));}
+function syncChips(){document.querySelectorAll('#modelChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.m===$('model').value.trim()));document.querySelectorAll('#judgeChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.j===$('judgeModel2').value.trim()));document.querySelectorAll('#judgeChips1 .chip').forEach(c=>c.classList.toggle('on',c.dataset.j===$('judgeModel').value.trim()));}
 let setupStats={logic:6,will:6,empathy:6,rhetoric:6};
 const STAT_COLOR={logic:'#E07A5F',will:'#D4AF37',empathy:'#7FB069',rhetoric:'#6FA3D6'};
 function renderStatBars(){
@@ -895,6 +897,8 @@ renderSetup();
 $('stats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(b.dataset.v)setStat(k,+b.dataset.v);else setStat(k,setupStats[k]+(+b.dataset.d));});
 $('model').addEventListener('input',syncChips);$('judgeModel2').addEventListener('input',syncChips);
 $('judgeChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('judgeModel2').value=b.dataset.j;syncChips();});
+$('judgeChips1').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('judgeModel').value=b.dataset.j;syncChips();});
+$('judgeModel').addEventListener('input',syncChips);
 $('modelChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('model').value=b.dataset.m;syncChips();});
 $('presetChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const p=PRESETS[+b.dataset.p];$('botPersona').value=p.persona;setupStats={...p.stats};renderStatBars();});
 $('randTopic').addEventListener('click',()=>{$('topicCustom').value='';$('topicSel').value=TOPICS[Math.floor(Math.random()*TOPICS.length)];});
