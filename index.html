@@ -82,6 +82,7 @@ textarea{resize:vertical}
         <input id="judgeModel" type="text" list="models" autocomplete="off"></div>
       <div class="field"><label for="judgeModel2">第二位裁判（不同家族，兩位組成評審團取平均）</label>
         <input id="judgeModel2" type="text" list="models" autocomplete="off"></div>
+      <div class="chips" id="judgeChips"></div>
       <datalist id="models"></datalist>
       <button class="btn" id="testBtn" type="button">測試連接</button>
       <div class="status" id="testStatus"></div>
@@ -109,8 +110,8 @@ textarea{resize:vertical}
   </div>
 
   <div class="rules">
-    <b>怎麼玩：</b>開局先從三張思維卡挑一張，之後每兩回合可以再領悟一張（像肉鴿遊戲一樣累積，每場可重抽 2 次）。金框的<b>★ 稀有思維</b>很強但很難抽到，每場最多一張。查拉圖斯特拉先出招。每回合你從四招裡選一招，畫面會顯示成功率：
-    <b>檢定成功</b>，AI 會用你辯手的人設自動說出這一招；<b>檢定失敗</b>，就換你自己打字反駁（自己說也可以隨時用，不用擲骰）。
+    <b>怎麼玩：</b>開局先從三張思維卡挑一張，之後每兩回合可以再領悟一張（像肉鴿遊戲一樣累積，每場可重抽 2 次）。金框的<b>★ 稀有思維</b>很強但很難抽到，每場最多一張。查拉圖斯特拉先出招。每回合你從四招裡選一招，畫面會顯示目標值與成功率。難度會依查拉圖斯特拉上一段話的論證強度、情緒與文本特徵即時調整（滑鼠移到招式上可看算式）；<b>連續用同一招</b>傷害 ×1.3、×1.6…但每下難度 +3。
+    <b>檢定成功</b>，AI 會用你辯手的人設把這一招說得漂亮；<b>檢定失敗</b>，辯手還是會開口，只是說得差，擲出 1 更會說得一團糟（天然 20 必定成功、天然 1 必定失敗）。你也可以隨時不擲骰，自己打字反駁。
     每回合由裁判替雙方的發言打分，分數決定傷害，先把對方的<b>信念</b>打到 0 就贏；回合用完則由終局裁判決定勝負。
   </div>
   <div class="startbar">
@@ -181,6 +182,7 @@ textarea{resize:vertical}
 .move .mp{margin-top:auto;font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
 .move .mp i{display:inline-block;height:6px;border-radius:3px;background:var(--c);vertical-align:middle;margin-left:6px}
 .move.failed{opacity:.4;text-decoration:line-through}
+.move .combo{font-size:13px;font-weight:900;color:#F2C94C;letter-spacing:.03em}
 .freebar{display:flex;gap:10px;align-items:flex-end}
 .freebar textarea{flex:1;min-height:46px;height:46px;max-height:140px}
 @media(max-height:860px){.move .md{display:none}.mini{display:none}.fcard{padding:10px 12px}.fcard .ava{width:46px;height:46px}.judgecard{display:none}.cmd{gap:8px;padding:10px}}
@@ -280,14 +282,17 @@ textarea{resize:vertical}
 // ═════════ CONFIG ═════════
 const DEFAULT_MODEL='deepseek/deepseek-v4.1-flash';
 const DEFAULT_JUDGE='z-ai/glm-5.3-flash';
-const DEFAULT_JUDGE2='openai/gpt-6-luna';
+const DEFAULT_JUDGE2='anthropic/claude-haiku-5.5';
 const MODELS=[
   ['deepseek/deepseek-v4.1-flash','DeepSeek V4.1 Flash'],
   ['z-ai/glm-5.3-flash','GLM 5.3 Flash'],
   ['tencent/hy4-flash','Hy4 Flash'],
   ['openai/gpt-6-luna','GPT-6 Luna'],
-  ['google/gemini-2.5-flash-lite','Gemini 2.5 Flash Lite']
+  ['google/gemini-2.5-flash-lite','Gemini 2.5 Flash Lite'],
+  ['anthropic/claude-haiku-5.5','Claude Haiku 5.5'],
+  ['anthropic/claude-sonnet-5.5','Claude Sonnet 5.5']
 ];
+const JUDGE_CHIPS=[['anthropic/claude-haiku-5.5','Claude Haiku 5.5'],['anthropic/claude-sonnet-5.5','Claude Sonnet 5.5'],['openai/gpt-6-luna','GPT-6 Luna'],['z-ai/glm-5.3-flash','GLM 5.3 Flash']];
 const LEGACY=['openrouter/owl-alpha','deepseek/deepseek-v4-flash','qwen/qwen3.5-flash-02-23','qwen/qwen3-8b','xiaomi/mimo-v2-flash'];
 const MOVES=[
   {id:'logic',name:'邏輯 · 拆解矛盾',desc:'抓出他論證裡的矛盾與偷換概念',color:'#E07A5F',
@@ -315,7 +320,7 @@ const CARDS=[
   {id:'godisdead',name:'上帝已死',tier:'common',kind:'邏輯',c:'#E07A5F',eff:'查拉圖斯特拉每回合多受 2 點傷害',flavor:'是我們殺了祂。現在，誰來替價值負責？',dealt:2},
   {id:'cave',name:'十年的山洞',tier:'common',kind:'親口說',c:'#B9A88C',eff:'親口說（不擲骰）造成的傷害 +30%',flavor:'孤獨十年，終於學會用自己的聲音說話。',freeMul:1.3},
   {id:'eternal',name:'永恆回歸',tier:'rare',c:'#F2C94C',eff:'每回合第一次擲骰失敗，自動重擲',flavor:'如果這一刻要重來無數次，你還願意再擲一次嗎？',rerollEach:true},
-  {id:'amorfati',name:'愛命運',tier:'rare',c:'#F2C94C',eff:'所有成功率 +10%，而且失敗的招式不會被鎖住',flavor:'不只是忍受必然，而是愛它。',noLock:true,chance:10},
+  {id:'amorfati',name:'愛命運',tier:'rare',c:'#F2C94C',eff:'所有成功率 +10%，而且檢定失敗時仍能說得好',flavor:'不只是忍受必然，而是愛它。',noLock:true,chance:10},
   {id:'will2power',name:'權力意志',tier:'rare',c:'#F2C94C',eff:'你造成的傷害 +30%，擲出 18 以上就是大成功',flavor:'生命不是為了保存自己，而是為了超越自己。',dmgMul:1.3,critMin:18},
   {id:'tightrope',name:'走鋼索的人',tier:'rare',c:'#F2C94C',eff:'所有成功率 +25%，但失敗時立刻失去 6 點信念',flavor:'人是一條繩索，懸在深淵之上。',chance:25,failCost:6},
   {id:'ubermensch',name:'超人',tier:'rare',c:'#F2C94C',eff:'信念第一次歸零時，以 35 點信念站起來',flavor:'我教你們超人。人是應該被超越的東西。',revive:35}
@@ -402,7 +407,7 @@ function parseJSON(t){
 
 // ═════════ STATE ═════════
 const S={key:'',model:DEFAULT_MODEL,judgeModel:DEFAULT_JUDGE,judgeModel2:DEFAULT_JUDGE2,bot:null,topic:'',maxRounds:8,round:1,hp:{me:100,zara:100},
-  transcript:[],rounds:[],busy:false,failed:{},over:false,lastZara:'',lastMe:'',cards:[],rerollRound:0,revived:false,draftRerolls:2};
+  transcript:[],rounds:[],busy:false,failed:{},over:false,lastZara:'',lastMe:'',cards:[],rerollRound:0,revived:false,draftRerolls:2,combo:{id:null,n:0},analysis:{}};
 
 // ═════════ SETUP UI ═════════
 function renderSetup(){
@@ -411,6 +416,7 @@ function renderSetup(){
   $('judgeModel').value=normModel(store.get('judge',DEFAULT_JUDGE),DEFAULT_JUDGE);
   $('judgeModel2').value=normModel(store.get('judge2',DEFAULT_JUDGE2),DEFAULT_JUDGE2);
   $('modelChips').innerHTML=MODELS.map(([id,n])=>'<button type="button" class="chip" data-m="'+esc(id)+'">'+esc(n)+'</button>').join('');
+  $('judgeChips').innerHTML=JUDGE_CHIPS.map(([id,n])=>'<button type="button" class="chip" data-j="'+esc(id)+'">裁判二：'+esc(n)+'</button>').join('');
   syncChips();
   const bot=store.get('bot',null)||{name:DEFAULT_NAME,persona:PRESETS[0].persona,stats:{...PRESETS[0].stats}};
   if(!bot.name||bot.name==='嵐')bot.name=DEFAULT_NAME;
@@ -423,7 +429,7 @@ function renderSetup(){
   updateBudget();
   loadModelIds();
 }
-function syncChips(){document.querySelectorAll('#modelChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.m===$('model').value.trim()));}
+function syncChips(){document.querySelectorAll('#modelChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.m===$('model').value.trim()));document.querySelectorAll('#judgeChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.j===$('judgeModel2').value.trim()));}
 let setupStats={logic:6,will:6,empathy:6,rhetoric:6};
 const STAT_COLOR={logic:'#E07A5F',will:'#D4AF37',empathy:'#7FB069',rhetoric:'#6FA3D6'};
 function renderStatBars(){
@@ -494,7 +500,47 @@ const cardObjs=()=>S.cards.map(id=>CARDS.find(c=>c.id===id)).filter(Boolean);
 function effStat(k){let v=S.bot.stats[k];for(const c of cardObjs())v+=(c.stat?.[k]||0);return clamp(v,1,14);}
 function chanceBonus(){let b=0;for(const c of cardObjs()){b+=c.chance||0;if(c.lowHp&&S.hp.me<35)b+=c.lowHp;}return b;}
 function critMin(){return cardObjs().reduce((m,c)=>Math.min(m,c.critMin||20),20);}
-function chanceOf(stat){const dc=dcNow();return clamp(Math.round((21-(dc-stat))/20*100)+chanceBonus(),5,95);}
+// 難度 = 基礎（12＋回合）＋ 對手上回合論證強度 ＋ 對手情緒 ＋ 對手文本特徵 ＋ 連擊
+const EMO_MOD={
+  '憤怒':I=>({empathy:Math.ceil(I/3),logic:-Math.floor(I/4)}),
+  '輕蔑':I=>({empathy:Math.ceil(I/3),logic:-Math.floor(I/4)}),
+  '自信':I=>({logic:Math.ceil(I/3),rhetoric:Math.floor(I/4),empathy:-Math.floor(I/4)}),
+  '平靜':I=>({logic:Math.ceil(I/4)}),
+  '動搖':I=>({logic:-2,will:-2,empathy:-2,rhetoric:-3}),
+  '悲傷':I=>({empathy:-Math.ceil(I/3),will:Math.floor(I/4)})
+};
+function textMetrics(t){
+  const clean=String(t||'').replace(/[\s\p{P}\p{S}a-zA-Z0-9]/gu,'');
+  const sents=String(t||'').split(/[。！？!?…]+/).filter(x=>x.trim().length>1).length||1;
+  const q=(String(t||'').match(/[？?]/g)||[]).length;
+  const ttr=clean.length?new Set(clean).size/clean.length:0;
+  return{sents,avgLen:Math.round(clean.length/sents),q,ttr:Math.round(ttr*100)/100,len:clean.length};
+}
+function dcFor(id){
+  const parts=[['基礎',12+S.round]];
+  const A=S.analysis||{};
+  if(A.zScore!=null){const v=Math.round((A.zScore-20)/4);if(v)parts.push(['他上回合論證 '+Math.round(A.zScore)+'/40',v]);}
+  if(A.emotion&&EMO_MOD[A.emotion.label]){const v=EMO_MOD[A.emotion.label](clamp(Number(A.emotion.intensity)||0,0,10))[id]||0;if(v)parts.push(['他'+A.emotion.label+' '+A.emotion.intensity+'/10',v]);}
+  const m=A.metrics;
+  if(m){
+    if(id==='will'&&m.q>=2)parts.push(['他逼問了 '+m.q+' 次',1]);
+    if(id==='rhetoric'&&m.ttr>=0.75)parts.push(['用字多樣度 '+m.ttr,1]);
+    if(id==='logic'&&m.avgLen>=30)parts.push(['平均句長 '+m.avgLen+' 字',1]);
+  }
+  const step=S.combo&&S.combo.id===id?S.combo.n:0;
+  if(step)parts.push(['連擊第 '+(step+1)+' 下',3*step]);
+  const dc=clamp(parts.reduce((t,p)=>t+p[1],0),8,30);
+  return{dc,parts,step};
+}
+function comboMul(step){return Math.min(2.2,1+0.3*step);}
+function chanceOf(stat,id){const dc=id?dcFor(id).dc:12+S.round;return clamp(Math.round((21-(dc-stat))/20*100)+chanceBonus(),5,90);}
+function analysisLine(){
+  const A=S.analysis||{};const bits=[];
+  if(A.emotion)bits.push('情緒 <b>'+esc(A.emotion.label)+' '+esc(A.emotion.intensity)+'/10</b>');
+  if(A.zScore!=null)bits.push('上回合論證 <b>'+Math.round(A.zScore)+'/40</b>');
+  if(A.metrics)bits.push('問句 '+A.metrics.q+' · 平均句長 '+A.metrics.avgLen+' 字 · 用字多樣度 '+A.metrics.ttr);
+  return bits.length?'<span class="muted">查拉圖斯特拉分析：'+bits.join('　')+'</span>':'';
+}
 function diffLabel(p){return p>=80?'簡單':p>=60?'中等':p>=40?'困難':'艱鉅';}
 function renderCabinet(){
   $('cabList').innerHTML=S.cards.length?cardObjs().map(c=>'<span class="tcard'+(c.tier==='rare'?' rare':'')+'" style="--c:'+c.c+'" title="'+esc(c.eff+'｜'+c.flavor)+'">'+esc(c.name)+'</span>').join(''):'<span class="muted">還沒有思維</span>';
@@ -541,13 +587,15 @@ function reviveCheck(){
   if(S.hp.me<=0&&has('ubermensch')&&!S.revived){S.revived=true;S.hp.me=35;bubble('sys','','★「超人」發動：你倒下了，又站了起來（信念 35）。');hpPaint();return true;}
   return false;
 }
-function dcNow(){return 8+S.round;}
+function dcNow(){return 12+S.round;}
 function renderMoves(){
   $('moves').innerHTML=MOVES.map((m,i)=>{
-    const st=effStat(m.id);const p=chanceOf(st);const f=S.failed[m.id];
-    return '<button type="button" class="move'+(f?' failed':'')+'" data-i="'+i+'" style="--c:'+m.color+'"'+(S.busy||S.over||f?' disabled':'')+'>'+
+    const st=effStat(m.id);const D=dcFor(m.id);const p=chanceOf(st,m.id);const f=S.failed[m.id];
+    const tip=D.parts.map(x=>x[0]+(x[1]>=0?' +':' ')+x[1]).join('、')+' → 目標 '+D.dc;
+    return '<button type="button" class="move'+(f?' failed':'')+'" data-i="'+i+'" title="'+esc(tip)+'" style="--c:'+m.color+'"'+(S.busy||S.over||f?' disabled':'')+'>'+
       '<span class="mn">'+esc(m.name)+'</span><span class="md">'+esc(m.desc)+'</span>'+
-      '<span class="mp">'+(f?'本回合失敗':'['+diffLabel(p)+'] 成功率 '+p+'%')+'<i style="width:'+(f?0:p*0.6)+'px"></i></span></button>';
+      (D.step&&!f?'<span class="combo">連擊 ×'+comboMul(D.step).toFixed(1)+' · 難度 +'+(3*D.step)+'</span>':'')+
+      '<span class="mp">'+(f?'本回合失敗':'['+diffLabel(p)+' · 目標 '+D.dc+'] 成功率 '+p+'%')+'<i style="width:'+(f?0:p*0.6)+'px"></i></span></button>';
   }).join('');
   $('sendBtn').disabled=S.busy||S.over;$('freeText').disabled=S.busy||S.over;
 }
@@ -555,16 +603,16 @@ function setPrompt(html){$('promptLine').innerHTML=html;}
 function setBusy(b){S.busy=b;renderMoves();$('settleBtn').disabled=b||S.over;}
 
 async function rollDice(move,again){
-  const stat=effStat(move.id);const dc=dcNow();const cm=critMin();
+  const stat=effStat(move.id);const dc=dcFor(move.id).dc;const cm=critMin();
   const box=$('dice');box.classList.remove('hidden');
-  $('diceTitle').textContent=(again?'永恆回歸 · 重擲 · ':'')+STAT_LABEL[move.id]+' ['+diffLabel(chanceOf(stat))+'：'+dc+'] · 擲 d20';$('diceRes').textContent='';$('diceEq').textContent='';
+  $('diceTitle').textContent=(again?'永恆回歸 · 重擲 · ':'')+STAT_LABEL[move.id]+' ['+diffLabel(chanceOf(stat,move.id))+'：'+dc+'] · 擲 d20';$('diceRes').textContent='';$('diceEq').textContent='';
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   for(let k=0;k<(reduce?1:10);k++){$('diceNum').textContent=1+Math.floor(Math.random()*20);await sleep(55);}
   const r=1+Math.floor(Math.random()*20);
   const total=r+stat;const crit=r>=cm;const ok=crit||(r!==1&&total>=dc);
   $('diceNum').textContent=r;
   $('diceEq').textContent=r+' + '+STAT_LABEL[move.id]+' '+stat+' = '+total+'　目標 '+dc;
-  $('diceRes').textContent=crit?'大成功！傷害 ×1.5':r===1?'大失敗':ok?'成功':'失敗';
+  $('diceRes').textContent=r===20?'天然 20：必定成功！傷害 ×1.5':crit?'大成功！傷害 ×1.5':r===1?'天然 1：必定失敗':ok?'成功':'失敗';
   $('diceRes').className='res '+(ok?'ok':'no');
   await sleep(reduce?600:1100);
   box.classList.add('hidden');
@@ -587,10 +635,11 @@ function zaraMessages(){
   for(const t of tail)msgs.push({role:t.who==='zara'?'assistant':'user',content:t.text});
   return msgs;
 }
-function lineMessages(move){
+function lineMessages(move,quality){
   return [{role:'system',content:'你是辯手「'+S.bot.name+'」。人設：'+S.bot.persona+'。你正在洞穴裡與查拉圖斯特拉辯論「'+S.topic+'」。'},
     {role:'user',content:'查拉圖斯特拉剛說：「'+S.lastZara+'」\n'+(S.lastMe?'你上一句說過：「'+S.lastMe+'」（不要重複）\n':'')+
       (S.cards.length?'你腦中的思維（讓它們微微影響語氣，不要念出名稱）：'+cardObjs().map(c=>c.name).join('、')+'\n':'')+
+      (quality==='poor'?'【檢定失敗】這次你沒想清楚：寫出一段明顯較弱的發言——理由單薄、只回應了一半，或有一個小漏洞。不要自嘲，也不要說明它很弱。\n':quality==='blunder'?'【大失敗】你慌了：發言要明顯失誤——離題、自相矛盾，或被他的說法牽著走。仍要像你這個人會說的話，不要說明這是失誤。\n':'')+
       '這一招是【'+move.name+'】：'+move.style+'\n寫出你這回合的發言：繁體中文，2 到 4 句，總長不超過 140 字，直接對他說話，必須回應他剛才的具體說法，語氣符合你的人設。裁判只看：是否回應對方、理由是否支撐主張、是否指出漏洞、哲學深度。\n只輸出發言本身，不要引號、不要標題、不要旁白或說明。'}];
 }
 const CRIT4=['relevance','reasoning','rebuttal','depth'];
@@ -602,7 +651,8 @@ function judgeRoundMessages(pair){
    '請分兩步：\n第一步（拆解）：分別寫出甲、乙的「主張」「理由」「它具體反駁了對方哪一點」，各一句白話，不帶任何修辭。\n第二步（評分）：只根據第一步的拆解評分，每位辯手四項各 0 到 10：relevance（是否回應了對方的具體說法）、reasoning（理由是否支撐主張）、rebuttal（是否指出對方的漏洞）、depth（哲學深度）。\n'+
    '風格中立：華麗意象、驕傲或謙虛的語氣、引用經典、說話是否禮貌，本身都不加分也不扣分。也忽略篇幅與發言順序。\n兩人用同一把尺；拆解後的論證品質相近，分數就應相近。\n\n'+
    '【甲回應的內容】'+A.reply_to+'\n【甲的發言】'+A.text+'\n\n【乙回應的內容】'+B.reply_to+'\n【乙的發言】'+B.text+'\n\n'+
-   '只輸出一個 JSON 物件，不要其他文字：\n{"拆解":{"甲":{"主張":"","理由":"","反駁":""},"乙":{"主張":"","理由":"","反駁":""}},"甲":{"relevance":0,"reasoning":0,"rebuttal":0,"depth":0},"乙":{"relevance":0,"reasoning":0,"rebuttal":0,"depth":0},"reason":"一句話：這回合誰的論證較強、關鍵原因（用甲、乙稱呼）"}'}];
+   '另外，請標出兩人這段發言的情緒（只能選一個：憤怒、輕蔑、自信、平靜、動搖、悲傷）與強度 0 到 10；情緒不影響評分。\n'+
+   '只輸出一個 JSON 物件，不要其他文字：\n{"情緒":{"甲":{"label":"","intensity":0},"乙":{"label":"","intensity":0}},"拆解":{"甲":{"主張":"","理由":"","反駁":""},"乙":{"主張":"","理由":"","反駁":""}},"甲":{"relevance":0,"reasoning":0,"rebuttal":0,"depth":0},"乙":{"relevance":0,"reasoning":0,"rebuttal":0,"depth":0},"reason":"一句話：這回合誰的論證較強、關鍵原因（用甲、乙稱呼）"}'}];
 }
 const CRIT5=['clarity','responsiveness','rebuttal','depth','cost'];
 const CRIT5_ZH={clarity:'論點清晰',responsiveness:'回應對方',rebuttal:'指出矛盾',depth:'哲學深度',cost:'承擔代價'};
@@ -630,7 +680,7 @@ async function startBattle(){
   S.topic=$('topicCustom').value.trim()||$('topicSel').value;
   S.maxRounds=+$('rounds').value;
   store.set('key',S.key);store.set('model',S.model);store.set('judge',S.judgeModel);store.set('judge2',S.judgeModel2);store.set('bot',S.bot);store.set('topic',S.topic);
-  Object.assign(S,{round:1,hp:{me:100,zara:100},transcript:[],rounds:[],busy:false,failed:{},over:false,lastZara:'',lastMe:'',cards:[],rerollRound:0,revived:false,draftRerolls:DRAFT_REROLLS,_lastReport:false});
+  Object.assign(S,{round:1,hp:{me:100,zara:100},transcript:[],rounds:[],busy:false,failed:{},over:false,lastZara:'',lastMe:'',cards:[],rerollRound:0,revived:false,draftRerolls:DRAFT_REROLLS,_lastReport:false,combo:{id:null,n:0},analysis:{}});
   $('log').innerHTML='';$('jRows').innerHTML='';$('freeText').value='';
   $('meName').textContent=S.bot.name;$('meSub').textContent=S.bot.persona.slice(0,26);
   $('topicLabel').textContent=S.topic;
@@ -644,14 +694,14 @@ async function startBattle(){
   promptChoose();
 }
 function promptChoose(){
-  setPrompt('<b>選一招</b>擲骰，成功就由 AI 替 '+esc(S.bot.name)+' 出招；或直接在下方自己反駁。');
+  setPrompt('<b>選一招</b>擲骰：成功就說得漂亮，失敗也會開口但說得差（天然 20 必成功、天然 1 必失敗）。連續用同一招越打越痛、也越難。'+(analysisLine()?'<br>'+analysisLine():''));
 }
 async function zaraSpeak(){
   const t=typing(false,'查拉圖斯特拉思考中');
   try{
     const txt=await chat('debater',zaraMessages(),{maxTokens:420,temperature:0.9});
     t.remove();
-    S.transcript.push({who:'zara',text:txt});S.lastZara=txt;
+    S.transcript.push({who:'zara',text:txt});S.lastZara=txt;S.analysis=Object.assign(S.analysis||{},{metrics:textMetrics(txt)});
     bubble('zara','查拉圖斯特拉',txt);
     if(S.bot){const ks=Object.keys(STAT_LABEL).sort((a,b)=>effStat(b)-effStat(a));const k=Math.random()<0.6?ks[0]:ks[1];if(Math.random()<0.75)voice(k,'pre','被動');}
     return txt;
@@ -665,25 +715,26 @@ async function onMove(i){
   if(S.busy||S.over)return;
   const move=MOVES[i];if(S.failed[move.id])return;
   setBusy(true);
-  const pct=chanceOf(effStat(move.id));
+  const pct=chanceOf(effStat(move.id),move.id);const step=dcFor(move.id).step;
   let roll=await rollDice(move);
   if(!roll.ok&&has('eternal')&&S.rerollRound!==S.round){S.rerollRound=S.round;bubble('sys','','思維「永恆回歸」發動：這一刻重來一次。');roll=await rollDice(move,true);}
   voice(move.id,roll.ok?'ok':'no',diffLabel(pct)+'：'+(roll.ok?'成功':'失敗'));
+  let quality='good';
   if(!roll.ok){
-    if(!has('amorfati'))S.failed[move.id]=true;
-    const fc=cardObjs().reduce((a,c)=>a+(c.failCost||0),0);
+    if(S.combo.n>0)bubble('sys','','連擊中斷。');
+    S.combo={id:null,n:0};
+    const fc=cardObjs().reduce((t,c)=>t+(c.failCost||0),0);
     if(fc){S.hp.me=clamp(S.hp.me-fc,0,100);hpPaint();hitFx('me',fc);if(S.hp.me<=0&&!reviveCheck()){S.over=true;setTimeout(()=>finish('ko'),600);return;}}
-    bubble('sys','',move.name+' 檢定失敗（'+roll.r+'+'+effStat(move.id)+'='+roll.total+'，目標 '+roll.dc+'）'+(fc?'，走鋼索的代價 -'+fc:'')+'。換你自己反駁，或試試別招。');
-    setBusy(false);
-    setPrompt('<b>檢定失敗</b>：在下方自己打字反駁（一樣由裁判評分），或改用其他招式。');
-    $('freeText').focus();
-    return;
+    quality=roll.r===1?'blunder':has('amorfati')?'good':'poor';
+    bubble('sys','',(roll.r===1?'天然 1，大失敗':'檢定失敗')+'（'+roll.r+'+'+effStat(move.id)+'='+roll.total+'，目標 '+roll.dc+'）'+(fc?'，走鋼索的代價 -'+fc:'')+'。'+
+      (quality==='good'?'「愛命運」讓你穩住了，話還是說得不錯。':S.bot.name+' 還是開口了，但說得'+(quality==='blunder'?'一團糟':'不太好')+'。'));
   }
-  const t=typing(true,S.bot.name+' 正在組織論點');
+  const t=typing(true,S.bot.name+(roll.ok?' 正在組織論點':' 硬著頭皮開口'));
   try{
-    const line=await chat('debater',lineMessages(move),{maxTokens:360,temperature:0.85});
+    const line=await chat('debater',lineMessages(move,roll.ok?'good':quality),{maxTokens:360,temperature:0.85});
     t.remove();
-    await playerTurn(line,{move,crit:roll.crit});
+    if(roll.ok)S.combo=S.combo.id===move.id?{id:move.id,n:S.combo.n+1}:{id:move.id,n:1};
+    await playerTurn(line,{move,crit:roll.crit,combo:roll.ok?step:0,quality:roll.ok?'good':quality});
   }catch(e){
     t.remove();
     bubble('sys','','AI 沒能替你說出這一招（'+e.message+'）。這次不算失敗，請自己打字或再選一次。');
@@ -698,10 +749,11 @@ async function onSend(){
   if(text.length<4){setPrompt('再多說一點，裁判才有東西可以評分。');return;}
   $('freeText').value='';
   setBusy(true);
+  S.combo={id:null,n:0};
   await playerTurn(text,{move:null,crit:false});
 }
 async function playerTurn(text,meta){
-  const meBubble=bubble('me',S.bot.name+(meta.move?' · '+meta.move.name:' · 親口說'),text);
+  const meBubble=bubble('me',S.bot.name+(meta.move?' · '+meta.move.name+(meta.quality==='blunder'?'（大失敗）':meta.quality==='poor'?'（檢定失敗）':meta.crit?'（大成功）':''):' · 親口說'),text);
   S.transcript.push({who:'me',text});
   const prevZara=S.lastZara;S.lastMe=text;
   setPrompt('查拉圖斯特拉正在回應…');
@@ -730,7 +782,8 @@ async function judgeOnce(role,pair,meIsA){
   const me=meIsA?j['甲']:j['乙'],zara=meIsA?j['乙']:j['甲'];
   const nm=S.bot.name;
   const reason=String(j.reason||'').replace(/甲/g,meIsA?nm:'查拉圖斯特拉').replace(/乙/g,meIsA?'查拉圖斯特拉':nm);
-  return{me,zara,reason,P:sumOf(me,CRIT4),Z:sumOf(zara,CRIT4),model:role==='judge'?S.judgeModel:S.judgeModel2};
+  const emo=j['情緒']?.[meIsA?'乙':'甲'];
+  return{me,zara,reason,P:sumOf(me,CRIT4),Z:sumOf(zara,CRIT4),emo:emo&&EMO_MOD[emo.label]?{label:emo.label,intensity:clamp(Math.round(Number(emo.intensity)||0),0,10)}:null,model:role==='judge'?S.judgeModel:S.judgeModel2};
 }
 async function judgeRound(prevZara,meText,zaraText){
   const meSide={reply_to:prevZara||'（開場）',text:meText};
@@ -744,7 +797,8 @@ async function judgeRound(prevZara,meText,zaraText){
   const ok=[x,y].filter(Boolean);
   if(!ok.length)return{me:{relevance:5,reasoning:5,rebuttal:5,depth:5},zara:{relevance:5,reasoning:5,rebuttal:5,depth:5},reason:'評審團這回合沒有給出可讀的評分，雙方各記平均分。',fallback:true,panel:[]};
   const avg=side=>Object.fromEntries(CRIT4.map(k=>[k,ok.reduce((t,q)=>t+(clamp(Number(q[side]?.[k])||0,0,10)),0)/ok.length]));
-  return{me:avg('me'),zara:avg('zara'),reason:ok[0].reason,panel:ok};
+  const emo=ok.map(q=>q.emo).find(Boolean)||null;
+  return{me:avg('me'),zara:avg('zara'),reason:ok[0].reason,panel:ok,emo};
 }
 function applyRound(r,meta,meText,zText){
   const P=Math.round(sumOf(r.me,CRIT4)*10)/10,Z=Math.round(sumOf(r.zara,CRIT4)*10)/10;
@@ -752,17 +806,19 @@ function applyRound(r,meta,meText,zText){
   let dM=Math.round(4+Math.max(0,Z-P)*1.6+Z*0.25);
   const baseZ=dZ,baseM=dM;
   if(meta.crit)dZ=Math.round(dZ*1.5);
+  if(meta.combo)dZ=Math.round(dZ*comboMul(meta.combo));
   for(const c of cardObjs()){dZ+=c.dealt||0;dM+=c.taken||0;if(!meta.move&&c.freeMul)dZ=Math.round(dZ*c.freeMul);if(c.dmgMul)dZ=Math.round(dZ*c.dmgMul);}
   dM=Math.max(0,dM);
   const regen=cardObjs().reduce((a,c)=>a+(c.regen||0),0);
   S.hp.zara=clamp(S.hp.zara-dZ,0,100);S.hp.me=clamp(S.hp.me-dM,0,100);
   if(regen&&S.hp.me>0&&S.hp.zara>0)S.hp.me=clamp(S.hp.me+regen,0,100);
+  S.analysis=Object.assign(S.analysis||{},{zScore:Z,emotion:r.emo||null});
   S.rounds.push({round:S.round,P,Z,dZ,dM,baseZ,baseM,reason:r.reason,move:meta.move?meta.move.name:'親口說',me:r.me,zara:r.zara,meText,zText});
   const d=bubble('judge','裁判 · 第 '+S.round+' 回合','');
   d.lastChild.remove();
   const sc=document.createElement('div');sc.className='sc';
   sc.innerHTML='<span>評審團平均：'+esc(S.bot.name)+' <b>'+P+'</b>/40 · 查拉圖斯特拉 <b>'+Z+'</b>/40</span><span>裁判判的傷害：查拉 -'+baseZ+' · 你 -'+baseM+'</span>'+
-    ((dZ!==baseZ||dM!==Math.max(0,baseM))?'<span>加上思維與擲骰：查拉 -'+dZ+(meta.crit?'（大成功）':'')+' · 你 -'+dM+'</span>':'');
+    ((dZ!==baseZ||dM!==Math.max(0,baseM))?'<span>加上思維、連擊與擲骰：查拉 -'+dZ+(meta.crit?'（大成功）':'')+(meta.combo?'（連擊 ×'+comboMul(meta.combo).toFixed(1)+'）':'')+' · 你 -'+dM+'</span>':'');
   if(r.panel&&r.panel.length){const pn=document.createElement('div');pn.className='muted';pn.textContent='各裁判（你 : 查拉）　'+r.panel.map(q=>q.model.split('/').pop()+' '+q.P+' : '+q.Z).join('　｜　');d.appendChild(pn);}
   d.appendChild(sc);
   const rs=document.createElement('div');rs.textContent=r.reason;d.appendChild(rs);
@@ -832,7 +888,8 @@ function renderReport(o){
 // ═════════ EVENTS ═════════
 renderSetup();
 $('stats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(b.dataset.v)setStat(k,+b.dataset.v);else setStat(k,setupStats[k]+(+b.dataset.d));});
-$('model').addEventListener('input',syncChips);
+$('model').addEventListener('input',syncChips);$('judgeModel2').addEventListener('input',syncChips);
+$('judgeChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('judgeModel2').value=b.dataset.j;syncChips();});
 $('modelChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('model').value=b.dataset.m;syncChips();});
 $('presetChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const p=PRESETS[+b.dataset.p];$('botPersona').value=p.persona;setupStats={...p.stats};renderStatBars();});
 $('randTopic').addEventListener('click',()=>{$('topicCustom').value='';$('topicSel').value=TOPICS[Math.floor(Math.random()*TOPICS.length)];});
