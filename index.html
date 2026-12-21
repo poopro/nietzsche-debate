@@ -414,6 +414,7 @@ function renderSetup(){
   $('key').value=store.get('key','');
   $('model').value=normModel(store.get('model',DEFAULT_MODEL),DEFAULT_MODEL);
   $('judgeModel').value=normModel(store.get('judge',DEFAULT_JUDGE),DEFAULT_JUDGE);
+  if(!store.get('judge2_v2',false)){if(store.get('judge2','')==='openai/gpt-6-luna')store.set('judge2',DEFAULT_JUDGE2);store.set('judge2_v2',true);}
   $('judgeModel2').value=normModel(store.get('judge2',DEFAULT_JUDGE2),DEFAULT_JUDGE2);
   $('modelChips').innerHTML=MODELS.map(([id,n])=>'<button type="button" class="chip" data-m="'+esc(id)+'">'+esc(n)+'</button>').join('');
   $('judgeChips').innerHTML=JUDGE_CHIPS.map(([id,n])=>'<button type="button" class="chip" data-j="'+esc(id)+'">裁判二：'+esc(n)+'</button>').join('');
@@ -640,7 +641,7 @@ function lineMessages(move,quality){
     {role:'user',content:'查拉圖斯特拉剛說：「'+S.lastZara+'」\n'+(S.lastMe?'你上一句說過：「'+S.lastMe+'」（不要重複）\n':'')+
       (S.cards.length?'你腦中的思維（讓它們微微影響語氣，不要念出名稱）：'+cardObjs().map(c=>c.name).join('、')+'\n':'')+
       (quality==='poor'?'【檢定失敗】這次你沒想清楚：寫出一段明顯較弱的發言——理由單薄、只回應了一半，或有一個小漏洞。不要自嘲，也不要說明它很弱。\n':quality==='blunder'?'【大失敗】你慌了：發言要明顯失誤——離題、自相矛盾，或被他的說法牽著走。仍要像你這個人會說的話，不要說明這是失誤。\n':'')+
-      '這一招是【'+move.name+'】：'+move.style+'\n寫出你這回合的發言：繁體中文，2 到 4 句，總長不超過 140 字，直接對他說話，必須回應他剛才的具體說法，語氣符合你的人設。裁判只看：是否回應對方、理由是否支撐主張、是否指出漏洞、哲學深度。\n只輸出發言本身，不要引號、不要標題、不要旁白或說明。'}];
+      '這一招是【'+move.name+'】：'+move.style+'\n寫出你這回合的發言：繁體中文，3 到 5 句，總長不超過 170 字（和對手一樣長），直接對他說話。先點出他剛才的具體說法，再給出你的主張與理由，不要只貼「偷換概念」之類的標籤而不展開，語氣符合你的人設。裁判只看：是否回應對方、理由是否支撐主張、是否指出漏洞、哲學深度。\n只輸出發言本身，不要引號、不要標題、不要旁白或說明。'}];
 }
 const CRIT4=['relevance','reasoning','rebuttal','depth'];
 const CRIT4_ZH={relevance:'相關',reasoning:'論證',rebuttal:'反駁',depth:'深度'};
@@ -813,7 +814,7 @@ function applyRound(r,meta,meText,zText){
   S.hp.zara=clamp(S.hp.zara-dZ,0,100);S.hp.me=clamp(S.hp.me-dM,0,100);
   if(regen&&S.hp.me>0&&S.hp.zara>0)S.hp.me=clamp(S.hp.me+regen,0,100);
   S.analysis=Object.assign(S.analysis||{},{zScore:Z,emotion:r.emo||null});
-  S.rounds.push({round:S.round,P,Z,dZ,dM,baseZ,baseM,reason:r.reason,move:meta.move?meta.move.name:'親口說',me:r.me,zara:r.zara,meText,zText});
+  S.rounds.push({round:S.round,P,Z,dZ,dM,baseZ,baseM,quality:meta.quality||'good',reason:r.reason,move:meta.move?meta.move.name:'親口說',me:r.me,zara:r.zara,meText,zText});
   const d=bubble('judge','裁判 · 第 '+S.round+' 回合','');
   d.lastChild.remove();
   const sc=document.createElement('div');sc.className='sc';
@@ -865,9 +866,13 @@ function renderReport(o){
   const passInfo=o.per.map(p=>'<li>'+esc(p.lab==='甲'?S.judgeModel:S.judgeModel2)+'（你被標為「'+p.lab+'」）：你 '+p.a+' 分，查拉 '+p.b+' 分。'+esc(p.summary)+'</li>').join('');
   $('report').innerHTML='<h2>'+title+'</h2><p class="lead">'+esc(lead)+'</p>'+
     '<h3>終局評分（兩次平均，滿分 10）</h3><div class="score2"><div class="h">項目</div><div class="h">'+esc(S.bot.name)+'</div><div class="h">查拉圖斯特拉</div>'+rows+'</div>'+
-    '<p class="muted">總分：你 '+o.meTot.toFixed(1)+' / 50 · 查拉圖斯特拉 '+o.zTot.toFixed(1)+' / 50。差距小於 2 分判平手。</p>'+
+    '<p class="muted">總分：你 '+o.meTot.toFixed(1)+' / 50 · 查拉圖斯特拉 '+o.zTot.toFixed(1)+' / 50。'+
+      (!o.per.length?'評審團沒有回應，改依剩餘信念判定。':!o.agree?'兩位裁判的結論不同，依規則判平手。':o.verdict==='draw'?'差距小於 2 分，判平手。':'兩位裁判結論一致：'+(o.verdict==='me'?'你勝':'查拉圖斯特拉勝')+'。')+'</p>'+
     (passInfo?'<ul class="muted">'+passInfo+'</ul>':'')+
-    (S.rounds.length?'<p class="muted">偏誤檢查：每回合評審團平均分差（你 − 查拉）= '+(S.rounds.reduce((t,q)=>t+(q.P-q.Z),0)/S.rounds.length).toFixed(1)+' 分。裁判判的傷害：你給查拉 '+S.rounds.reduce((t,q)=>t+q.baseZ,0)+'、查拉給你 '+S.rounds.reduce((t,q)=>t+q.baseM,0)+'；其餘差距來自思維卡與大成功。</p>':'')+
+    (S.rounds.length?'<h3>偏誤檢查</h3><ul class="muted"><li>每回合評審團平均分差（你 − 查拉）：<b>'+(S.rounds.reduce((t,q)=>t+(q.P-q.Z),0)/S.rounds.length).toFixed(1)+'</b> 分（正數代表你的論證被評得較好）</li>'+
+      '<li>只算裁判評分造成的傷害：你打查拉 <b>'+S.rounds.reduce((t,q)=>t+q.baseZ,0)+'</b>，查拉打你 <b>'+S.rounds.reduce((t,q)=>t+q.baseM,0)+'</b></li>'+
+      '<li>實際傷害（含思維卡、連擊、大成功）：你打查拉 <b>'+S.rounds.reduce((t,q)=>t+q.dZ,0)+'</b>，查拉打你 <b>'+S.rounds.reduce((t,q)=>t+q.dM,0)+'</b></li>'+
+      '<li>擲骰失敗、說得較差的回合：'+S.rounds.filter(q=>q.quality&&q.quality!=='good').length+' / '+S.rounds.length+'</li></ul>':'')+
     '<h3>反思：下一場怎麼更強</h3><div class="coach">'+
       (o.coach.weakest?'<div><b>你最弱的一句：</b>'+esc(o.coach.weakest)+'</div>':'')+
       (o.coach.rewrite?'<div><b>更強的版本：</b>'+esc(o.coach.rewrite)+'</div>':'')+
