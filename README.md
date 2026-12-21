@@ -2,6 +2,8 @@
 
 > **源自一堂尼采通識課的哲學辯論對決。** 派出你自訂的 AI 辯手，在洞穴裡打倒由 AI 扮演的查拉圖斯特拉。
 
+**Demo 影片：https://youtu.be/NvRDDAOp7Lg**
+
 **立即遊玩：https://nietzsche-debate.vercel.app** （需要自己的 OpenRouter API Key，`sk-or-v1-` 開頭）
 
 | 開局抽思維卡 | 四招＋連擊＋動態難度 | 評審團評分 |
