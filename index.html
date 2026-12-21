@@ -348,6 +348,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function cleanKey(k){return String(k||'').replace(/[\s\u200B-\u200D\uFEFF]/g,'');}
+function keyProblem(k){if(!k)return '請先貼上 API Key';if(!/^[\x21-\x7e]+$/.test(k))return 'Key 裡有中文或全形字元，請重新複製 sk-or-v1- 開頭的完整 Key';if(!/^sk-or-/.test(k))return '這看起來不是 OpenRouter Key（應該是 sk-or-v1- 開頭）';if(k.length<40)return 'Key 太短，可能沒有複製完整';return '';}
 function normModel(m,d){m=String(m||'').trim();return(!m||LEGACY.includes(m))?d:m;}
 
 // ═════════ OPENROUTER ═════════
@@ -455,8 +457,9 @@ function updateBudget(){
 }
 async function testConn(){
   const st=$('testStatus');
-  S.key=$('key').value.trim();
-  if(!S.key){st.textContent='請先貼上 API Key';st.className='status err';return false;}
+  S.key=cleanKey($('key').value);
+  const kp=keyProblem(S.key);
+  if(kp){st.textContent='✗ '+kp;st.className='status err';return false;}
   st.textContent='測試中…';st.className='status wait';
   const ids=await loadModelIds();
   for(const id of ['model','judgeModel','judgeModel2']){
@@ -674,8 +677,9 @@ function sumOf(o,keys){return keys.reduce((s,k)=>s+clamp(Number(o?.[k])||0,0,10)
 async function startBattle(){
   const ss=$('startStatus');
   if(!updateBudget()){ss.textContent='能力點數超過上限';ss.className='status err';return;}
-  S.key=$('key').value.trim();
-  if(!S.key){ss.textContent='請先在步驟 1 貼上 API Key';ss.className='status err';$('key').focus();return;}
+  S.key=cleanKey($('key').value);
+  const kp=keyProblem(S.key);
+  if(kp){ss.textContent=kp;ss.className='status err';$('key').focus();return;}
   S.model=normModel($('model').value,DEFAULT_MODEL);S.judgeModel=normModel($('judgeModel').value,DEFAULT_JUDGE);S.judgeModel2=normModel($('judgeModel2').value,DEFAULT_JUDGE2);
   const ids=await loadModelIds();
   if(ids&&ids.length){if(!ids.includes(S.model))S.model=fallbackFor(S.model,ids);if(!ids.includes(S.judgeModel))S.judgeModel=fallbackFor(S.judgeModel,ids);if(!ids.includes(S.judgeModel2))S.judgeModel2=fallbackFor(S.judgeModel2,ids);}
@@ -778,7 +782,9 @@ async function playerTurn(text,meta){
 async function judgeOnce(role,pair,meIsA){
   let j=null;
   for(let k=0;k<2&&!j;k++){
-    try{j=parseJSON(await chat(role,judgeRoundMessages(pair),{maxTokens:520,temperature:0}));}catch(e){if(k)return null;}
+    let raw='';
+    try{raw=await chat(role,judgeRoundMessages(pair),{maxTokens:1100,temperature:0});j=parseJSON(raw);}catch(e){console.warn('judge error',role,e.message);if(k)return null;}
+    if(!j)console.warn('judge parse fail',role,String(raw).slice(0,400));
     if(j&&!(j['甲']&&j['乙']))j=null;
   }
   if(!j)return null;
@@ -837,7 +843,7 @@ async function finish(why){
   setPrompt('終局裁判正在讀完整場紀錄（雙盲交換各評一次）…');
   const t=typing(false,'終局裁判閱卷中');
   const passes=await Promise.all(['甲','乙'].map(async (lab,ix)=>{
-    try{const j=parseJSON(await chat(ix?'judge2':'judge',finalMessages(lab),{maxTokens:900,temperature:0}));if(j&&j['甲']&&j['乙'])return{lab,j};}catch(_){}
+    try{const j=parseJSON(await chat(ix?'judge2':'judge',finalMessages(lab),{maxTokens:1600,temperature:0}));if(j&&j['甲']&&j['乙'])return{lab,j};}catch(_){}
     return null;
   }));
   t.remove();
